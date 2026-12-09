@@ -14,13 +14,18 @@ RUN mvn dependency:go-offline -B
 
 COPY src ./src
 
-RUN ./mvnw clean package -DskipTests -B
+RUN mvn clean package -DskipTests -B
 
 # Stage 2: Runtime stage
 FROM eclipse-temurin:21-jre-noble
 
 RUN apt-get update \
-    && apt-get install --yes --only-upgrade apt libapt-pkg6.0t64 \
+    && apt-get install --yes --only-upgrade \
+        apt \
+        libapt-pkg6.0t64 \
+        libc-bin \
+        libc6 \
+        locales \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
