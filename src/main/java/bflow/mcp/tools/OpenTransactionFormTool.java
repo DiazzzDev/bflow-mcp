@@ -36,7 +36,7 @@ public class OpenTransactionFormTool {
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false),
             metaProvider = TransactionFormUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/transactions.write")
+    @RequiresScope("https://mcp.bflow-studio.com/transactions.write")
     public String openTransactionForm() {
         return payloadFactory.transactionForm();
     }

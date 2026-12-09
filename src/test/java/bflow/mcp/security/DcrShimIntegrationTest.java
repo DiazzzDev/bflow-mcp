@@ -96,7 +96,7 @@ class DcrShimIntegrationTest extends AbstractToolIntegrationTest {
         assertThat(location).contains("redirect_uri=http%3A%2F%2Flocalhost%3A8081%2Foauth%2Fcallback");
         assertThat(location).contains("code_challenge=abc123");
         assertThat(location).contains("code_challenge_method=S256");
-        assertThat(location).doesNotContain("resource=");
+        assertThat(location).contains("resource=https%3A%2F%2Fmcp.bflow-studio.com");
         assertThat(extractQueryParam(location, "identity_provider")).isNull();
         // The caller's own state never reaches Cognito directly — only
         // the outer-state JWT does.
@@ -162,7 +162,7 @@ class DcrShimIntegrationTest extends AbstractToolIntegrationTest {
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(content().string(containsString("client_id=test-real-cognito-app-client-id")))
                 .andExpect(content().string(not(containsString(clientId))))
-                .andExpect(content().string(not(containsString("resource="))))
+                .andExpect(content().string(containsString("resource=https%3A%2F%2Fmcp.bflow-studio.com")))
                 .andRespond(withSuccess("{\"access_token\":\"real-token\"}", MediaType.APPLICATION_JSON));
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();

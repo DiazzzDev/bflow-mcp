@@ -4,39 +4,595 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    :root{color-scheme:light dark;--bg:#fff;--fg:#172033;--muted:#65748a;--card:#f7f9fc;--line:#dce3ed;--accent:#167b62;--soft:#e7f5ef;--warn:#a96513;--danger:#bd3c46;--shadow:0 8px 24px #1522380b}
-    @media(prefers-color-scheme:dark){:root{--bg:#101722;--fg:#edf2fa;--muted:#aab7c8;--card:#192433;--line:#354457;--accent:#68c7a4;--soft:#18372d;--warn:#f2bd6a;--danger:#ff8d94;--shadow:0 8px 24px #0003}}
-    :root[data-theme="light"]{color-scheme:light;--bg:#fff;--fg:#172033;--muted:#65748a;--card:#f7f9fc;--line:#dce3ed;--accent:#167b62;--soft:#e7f5ef;--warn:#a96513;--danger:#bd3c46;--shadow:0 8px 24px #1522380b}
-    :root[data-theme="dark"]{color-scheme:dark;--bg:#101722;--fg:#edf2fa;--muted:#aab7c8;--card:#192433;--line:#354457;--accent:#68c7a4;--soft:#18372d;--warn:#f2bd6a;--danger:#ff8d94;--shadow:0 8px 24px #0003}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}main{padding:clamp(14px,3vw,24px);display:grid;gap:18px;max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:1.35rem;margin:0}.count{color:var(--muted);font-size:.9rem}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.search{flex:1 1 220px}input,select,button{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 13px}button{cursor:pointer}button:hover{border-color:var(--accent);background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);display:grid;gap:14px;min-width:0}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}.card-head>div{min-width:0}.name{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:.88rem;margin-top:3px;overflow-wrap:anywhere}.badge{flex:0 0 auto;white-space:nowrap;border-radius:99px;padding:4px 9px;background:var(--soft);color:var(--accent);font-size:.78rem;font-weight:650}.badge.warning{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}.badge.critical{color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)}.progress-wrap{display:grid;gap:7px}.progress-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.86rem}.track{height:9px;border-radius:99px;background:var(--line);overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:inherit;transition:width .35s ease}.fill.warning{background:var(--warn)}.fill.critical{background:var(--danger)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{border:1px solid var(--line);border-radius:11px;padding:9px;min-width:0}.metric span{display:block;color:var(--muted);font-size:.78rem}.metric strong{display:block;margin-top:3px;font-size:clamp(.72rem,2.6vw,.94rem);white-space:nowrap;font-variant-numeric:tabular-nums}.unavailable{margin:0;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.9rem}.empty,.error{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.error{color:var(--danger)}@media(max-width:390px){.metrics{grid-template-columns:1fr}.metric{display:flex;align-items:center;justify-content:space-between;gap:8px}.metric strong{margin:0}}
+    :root {
+      color-scheme: light dark;
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --control: #F2F2F7;
+      --fg: #1C1C1E;
+      --muted: #63636B;
+      --line: rgba(60, 60, 67, .12);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .10);
+      --success: #176B37;
+      --success-soft: #E8F5EC;
+      --warning: #854A08;
+      --warning-soft: #FFF2D6;
+      --danger: #A61B1B;
+      --danger-soft: #FDEAEA;
+      --track: rgba(60, 60, 67, .12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .045);
+      --radius-card: 16px;
+      --radius-control: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090B;
+        --surface: #1C1C1E;
+        --control: #2C2C2E;
+        --fg: #F5F5F7;
+        --muted: #A1A1AA;
+        --line: rgba(255, 255, 255, .10);
+        --accent: #7892FF;
+        --accent: #3459F4;
+        --accent-soft: rgba(52, 89, 244, .20);
+        --success: #6CE28C;
+        --success-soft: #183522;
+        --warning: #FFD166;
+        --warning-soft: #3A2E12;
+        --danger: #FF7777;
+        --danger-soft: #3C1D1D;
+        --track: rgba(255, 255, 255, .12);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .22);
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --control: #F2F2F7;
+      --fg: #1C1C1E;
+      --muted: #63636B;
+      --line: rgba(60, 60, 67, .12);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .10);
+      --success: #176B37;
+      --success-soft: #E8F5EC;
+      --warning: #854A08;
+      --warning-soft: #FFF2D6;
+      --danger: #A61B1B;
+      --danger-soft: #FDEAEA;
+      --track: rgba(60, 60, 67, .12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .045);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #09090B;
+      --surface: #1C1C1E;
+      --control: #2C2C2E;
+      --fg: #F5F5F7;
+      --muted: #A1A1AA;
+      --line: rgba(255, 255, 255, .10);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .20);
+      --success: #6CE28C;
+      --success-soft: #183522;
+      --warning: #FFD166;
+      --warning-soft: #3A2E12;
+      --danger: #FF7777;
+      --danger-soft: #3C1D1D;
+      --track: rgba(255, 255, 255, .12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .22);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main { display: grid; gap: 16px; width: min(100%, 920px); margin: 0 auto; padding: 16px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.025em; font-weight: 680; }
+    .count { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .refresh-button, .search, .period-trigger {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+    }
+    .refresh-button {
+      display: grid;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color .16s, color .16s, transform .16s;
+    }
+    .refresh-button:hover:not(:disabled) { background: var(--control); }
+    .refresh-button:active:not(:disabled) { transform: scale(.96); }
+    .refresh-button:disabled { opacity: .55; cursor: wait; }
+    .refresh-icon { width: 18px; height: 18px; transition: transform .2s; }
+    .refresh-button.is-refreshing .refresh-icon { animation: rotate .7s linear infinite; }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); gap: 8px; }
+    .search { width: 100%; padding: 0 13px; outline: none; }
+    .search::placeholder { color: var(--muted); }
+    .period-picker { position: relative; min-width: 0; }
+    .period-trigger {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color .16s, border-color .16s;
+    }
+    .period-trigger:hover { background: var(--control); }
+    .chevron { width: 12px; height: 12px; flex: 0 0 auto; color: var(--muted); transition: transform .16s; }
+    .period-trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .period-menu {
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 100%;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .10);
+    }
+    .period-menu[hidden] { display: none; }
+    .period-option {
+      display: flex;
+      width: 100%;
+      min-height: 40px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .period-option:hover, .period-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+    .period-option[aria-selected="true"]::after { content: "✓"; font-size: 13px; font-weight: 700; }
+    .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); justify-content: center; gap: 12px; }
+    .list.is-odd > :last-child, .list > :only-child { grid-column: 1 / -1; justify-self: center; }
+    .card {
+      display: grid;
+      width: 100%;
+      max-width: 560px;
+      min-width: 0;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-head > div { min-width: 0; }
+    .name { overflow-wrap: anywhere; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+    .sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .badge { flex: 0 0 auto; border-radius: 999px; padding: 5px 9px; background: var(--control); color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .badge.healthy { background: var(--success-soft); color: var(--success); }
+    .badge.warning { background: var(--warning-soft); color: var(--warning); }
+    .badge.critical { background: var(--danger-soft); color: var(--danger); }
+    .progress-wrap { display: grid; gap: 7px; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+    .track { height: 7px; overflow: hidden; border-radius: 999px; background: var(--track); }
+    .fill { height: 100%; border-radius: inherit; background: var(--success); transition: width .24s ease; }
+    .fill.warning { background: #D97706; }
+    @media (prefers-color-scheme: dark) { .fill.warning { background: #FFD166; } }
+    :root[data-theme="dark"] .fill.warning { background: #FFD166; }
+    .fill.critical { background: var(--danger); }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid var(--line); }
+    .metric { position: relative; min-width: 0; padding: 0 12px; }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { padding-right: 0; }
+    .metric + .metric::before { position: absolute; top: 20%; left: 0; height: 60%; border-left: 1px solid var(--line); content: ""; }
+    .metric span { display: block; color: var(--muted); font-size: 11px; }
+    .metric strong { display: block; margin-top: 5px; overflow: hidden; font-size: clamp(13px, 2.3vw, 15px); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .unavailable, .empty, .error { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); text-align: center; }
+    .error { color: var(--danger); }
+    .error button { min-height: 40px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--control); color: var(--fg); font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+    @media (max-width: 560px) {
+      main { padding: 12px; }
+      .toolbar { grid-template-columns: minmax(0, 1fr); }
+      .period-trigger { min-height: 44px; }
+      .list { grid-template-columns: minmax(0, 1fr); }
+      .list.is-odd > :last-child, .list > :only-child { grid-column: auto; width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .metric { padding: 0 8px; }
+      .metric span { font-size: 10px; }
+      .metric strong { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
-<body><main aria-live="polite" aria-busy="true"><header class="top"><div><h1 id="title"></h1><div id="count" class="count"></div></div><button id="refresh" type="button" aria-label="Refresh">↻</button></header><section class="toolbar"><input class="search" id="search" type="search" aria-label="Search budgets"><select id="period" aria-label="Filter by period"></select></section><section id="content" class="list"></section></main>
-<script>
-(() => {
-  const root=document.documentElement,main=document.querySelector('main'),title=document.querySelector('#title'),count=document.querySelector('#count'),content=document.querySelector('#content'),search=document.querySelector('#search'),period=document.querySelector('#period');
-  let labels={},locale='es',budgets=[],sequence=0,initializeId=null,initialized=false;
-  const emit=(method,params)=>{const request=method==='ui/initialize'||method==='tools/call';const msg={jsonrpc:'2.0',method,params};if(request)msg.id=++sequence;parent.postMessage(msg,'*');return request?msg.id:null};
-  const reportSize=()=>{if(initialized)emit('ui/notifications/size-changed',{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})};new ResizeObserver(reportSize).observe(document.body);
-  const setTheme=context=>{if(['light','dark'].includes(context?.theme))root.dataset.theme=context.theme};
-  const records=value=>{if(Array.isArray(value))return value;if(value?.budgets)return records(value.budgets);if(value?.data)return records(value.data);if(value?.content)return records(value.content);return []};
-  const periodLabel=period=>{const key=`period${String(period||'').toLowerCase().replace(/(^|_)([a-z])/g,(_,separator,letter)=>letter.toUpperCase())}`;return labels[key]||labels[String(period||'').toLowerCase()]||labels.periodUnknown||period||''};
-  const money=(n,c)=>n==null?'—':new Intl.NumberFormat(locale,c?{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}:{maximumFractionDigits:2}).format(Number(n));
-  const text=(parent,value)=>parent.append(document.createTextNode(value==null?'':String(value)));
-  const showEmpty=message=>{content.replaceChildren();const el=document.createElement('div');el.className='empty';text(el,message);content.append(el)};
-  const showError=result=>{content.replaceChildren();const box=document.createElement('div');box.className='error';const first=result.content?.find?.(item=>item.type==='text')?.text||result.message||labels.progressUnavailable||'';text(box,first);const retry=document.createElement('button');retry.type='button';retry.textContent=labels.retry||'Retry';retry.addEventListener('click',()=>{main.setAttribute('aria-busy','true');emit('tools/call',{name:'listBudgets',arguments:{}})});box.append(document.createElement('br'),retry);content.append(box);main.setAttribute('aria-busy','false')};
-  const renderCard=budget=>{
-    const card=document.createElement('article');card.className='card';
-    const head=document.createElement('div');head.className='card-head';const heading=document.createElement('div');const name=document.createElement('div');name.className='name';text(name,budget.name||budget.categoryName||budget.walletName||labels.nameFallback||'');heading.append(name);
-    const sub=document.createElement('div');sub.className='sub';const owner=budget.categoryName?`${labels.category||''}${budget.walletName?` · ${budget.walletName}`:''}`:`${labels.wallet||''}${budget.walletName?` · ${budget.walletName}`:''}`;text(sub,`${periodLabel(budget.period)}${owner?' · '+owner:''}`);heading.append(sub);
-    const status=document.createElement('span');const pct=Number(budget.percentage||0);const hasProgress=budget.progressAvailable&&budget.percentage!=null;const state=hasProgress?(budget.status==='CRITICAL'||pct>=90?'critical':budget.status==='WARNING'||pct>=60?'warning':''):'';status.className='badge '+state;text(status,hasProgress?(state?labels[state]:(labels.healthy||'')):(labels.statusUnavailable||labels.progressUnavailable||''));head.append(heading,status);card.append(head);
-    if(budget.progressAvailable&&budget.percentage!=null){const wrap=document.createElement('div');wrap.className='progress-wrap';const meta=document.createElement('div');meta.className='progress-meta';text(meta,`${Math.round(pct)}%`);if(budget.daysLeft!=null){const days=document.createElement('span');text(days,`${budget.daysLeft} ${labels.daysLeft||''}`);meta.append(days)}wrap.append(meta);const track=document.createElement('div');track.className='track';track.setAttribute('role','progressbar');track.setAttribute('aria-valuenow',String(Math.max(0,Math.min(100,pct))));track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');const fill=document.createElement('div');fill.className='fill '+state;fill.style.width=`${Math.max(0,Math.min(100,pct))}%`;track.append(fill);wrap.append(track);card.append(wrap)}else{const note=document.createElement('p');note.className='unavailable';text(note,budget.progressUnavailableLabel||labels.progressUnavailable||'');card.append(note)}
-    const metrics=document.createElement('div');metrics.className='metrics';[[labels.spent,budget.spent],[labels.remaining,budget.remaining],[labels.limit,budget.budgetLimit]].forEach(([label,value])=>{const m=document.createElement('div');m.className='metric';const l=document.createElement('span');text(l,label);const v=document.createElement('strong');text(v,money(value,budget.currency));m.append(l,v);metrics.append(m)});card.append(metrics);return card;
-  };
-  const render=()=>{const q=search.value.trim().toLocaleLowerCase(locale),p=period.value;const filtered=budgets.filter(b=>(p==='all'||String(b.period).toLowerCase()===p)&&`${b.walletName||''} ${b.categoryName||''} ${b.name||''}`.toLocaleLowerCase(locale).includes(q));const displayedCount=filtered.length===budgets.length?budgets.length:filtered.length;const countLabel=displayedCount===1?labels.budgetCountOne:labels.budgetCountMany;count.textContent=filtered.length===budgets.length?`${budgets.length} ${countLabel||''}`.trim():`${filtered.length} / ${budgets.length} ${countLabel||''}`.trim();content.replaceChildren();if(!filtered.length){showEmpty(labels.empty||'');return}filtered.forEach(b=>content.append(renderCard(b)));main.setAttribute('aria-busy','false')};
-  const setPayload=payload=>{labels=payload.labels||labels;locale=payload.locale||locale;root.lang=locale;title.textContent=labels.title||'';search.placeholder=labels.search||'';search.setAttribute('aria-label',labels.search||'');document.querySelector('#refresh').setAttribute('aria-label',labels.refresh||'Refresh');period.replaceChildren();[['all','all'],['daily','daily'],['weekly','weekly'],['monthly','monthly'],['yearly','yearly']].forEach(([value,key])=>{const option=document.createElement('option');option.value=value;option.textContent=labels[key]||labels['period'+key[0].toUpperCase()+key.slice(1)]||key;period.append(option)});if(payload.status==='LOADING'){showEmpty(labels.loading||'');main.setAttribute('aria-busy','true');return}budgets=records(payload.data);render()};
-  search.addEventListener('input',render);period.addEventListener('change',render);document.querySelector('#refresh').addEventListener('click',()=>{main.setAttribute('aria-busy','true');emit('tools/call',{name:'listBudgets',arguments:{}})});
-  window.addEventListener('message',({data})=>{if(!data)return;if(data.id===initializeId&&data.result){setTheme(data.result.hostContext);initialized=true;emit('ui/notifications/initialized',{});reportSize();return}if(data.method==='ui/notifications/host-context-changed')setTheme(data.params);if(!initialized||data.method!=='ui/notifications/tool-result')return;const result=data.params?.result||data.params||{};const payload=result._meta?.['io.bflow/budgets']||result.meta?.['io.bflow/budgets']||(result.labels?result:null);if(result.isError||result.code){showError(result);return}if(payload){setPayload(payload);return}if(result.content?.[0]?.text){setPayload({labels,data:{budgets:[]},fallbackText:result.content[0].text});showError(result)}});
-  initializeId=emit('ui/initialize',{appInfo:{name:'BFlow budgets',version:'1.1.0'},protocolVersion:'2026-01-26',appCapabilities:{}});
-})();
-</script></main></body></html>
+<body>
+  <main aria-live="polite" aria-busy="true">
+    <header class="page-header">
+      <div>
+        <h1 id="title"></h1>
+        <div id="count" class="count"></div>
+      </div>
+      <button id="refresh" class="refresh-button" type="button" aria-label="Actualizar presupuestos">
+        <svg class="refresh-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 7.1A6.5 6.5 0 0 0 4.5 5.3L3.2 7M3.2 7V3.8M3.2 7h3.2M3.8 12.9a6.5 6.5 0 0 0 11.7 1.8l1.3-1.7m0 0v3.2m0-3.2h-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+    <section class="toolbar" aria-label="Filtros de presupuestos">
+      <input class="search" id="search" type="search" aria-label="Buscar presupuestos">
+      <div class="period-picker">
+        <button id="period-trigger" class="period-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="period-menu">
+          <span id="period-value"></span>
+          <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="period-menu" class="period-menu" role="listbox" hidden></div>
+      </div>
+    </section>
+    <section id="content" class="list" aria-label="Lista de presupuestos"></section>
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const title = document.querySelector('#title');
+      const count = document.querySelector('#count');
+      const content = document.querySelector('#content');
+      const search = document.querySelector('#search');
+      const refresh = document.querySelector('#refresh');
+      const periodTrigger = document.querySelector('#period-trigger');
+      const periodValue = document.querySelector('#period-value');
+      const periodMenu = document.querySelector('#period-menu');
+
+      /** @type {Record<string, string>} */
+      let labels = {};
+      let locale = 'es';
+      /** @type {Array<{name?: string, categoryName?: string, walletName?: string, period?: string, status?: string, progressAvailable?: boolean, percentage?: number | null, daysLeft?: number | null, spent?: number | null, remaining?: number | null, budgetLimit?: number | null, currency?: string}>} */
+      let budgets = [];
+      let selectedPeriod = 'all';
+      let sequence = 0;
+      let initializeId = null;
+      let initialized = false;
+
+      const emit = (method, params) => {
+        const isRequest = method === 'ui/initialize' || method === 'tools/call';
+        const message = {jsonrpc: '2.0', method, params};
+        if (isRequest) message.id = ++sequence;
+        parent.postMessage(message, '*');
+        return isRequest ? message.id : null;
+      };
+
+      const reportSize = () => {
+        if (!initialized) return;
+        emit('ui/notifications/size-changed', {
+          width: document.documentElement.scrollWidth,
+          height: document.documentElement.scrollHeight
+        });
+      };
+      new ResizeObserver(reportSize).observe(document.body);
+
+      const setTheme = (context) => {
+        if (['light', 'dark'].includes(context?.theme)) root.dataset.theme = context.theme;
+      };
+
+      const records = (value) => {
+        if (Array.isArray(value)) return value;
+        if (value?.budgets) return records(value.budgets);
+        if (value?.data) return records(value.data);
+        if (value?.content) return records(value.content);
+        return [];
+      };
+
+      const money = (amount, currency) => {
+        if (amount == null) return '—';
+        const options = currency
+          ? {style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2}
+          : {minimumFractionDigits: 2, maximumFractionDigits: 2};
+        return new Intl.NumberFormat(locale, options).format(Number(amount));
+      };
+
+      const text = (node, value) => node.append(document.createTextNode(value == null ? '' : String(value)));
+
+      const showEmpty = (message) => {
+        content.replaceChildren();
+        content.classList.remove('is-odd');
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        text(empty, message);
+        content.append(empty);
+        main.setAttribute('aria-busy', 'false');
+      };
+
+      const showError = (result) => {
+        content.replaceChildren();
+        content.classList.remove('is-odd');
+        const box = document.createElement('div');
+        box.className = 'error';
+        const message = result.content?.find?.((item) => item.type === 'text')?.text
+          || result.message || labels.progressUnavailable || '';
+        text(box, message);
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = labels.retry || 'Reintentar';
+        retry.addEventListener('click', () => {
+          main.setAttribute('aria-busy', 'true');
+          emit('tools/call', {name: 'listBudgets', arguments: {}});
+        });
+        box.append(document.createElement('br'), retry);
+        content.append(box);
+        main.setAttribute('aria-busy', 'false');
+      };
+
+      const periodLabel = (value) => {
+        const key = `period${String(value || '').toLowerCase().replace(/(^|_)([a-z])/g, (_, separator, letter) => letter.toUpperCase())}`;
+        return labels[key] || labels[String(value || '').toLowerCase()] || labels.periodUnknown || value || '';
+      };
+
+      const createMetric = (label, value, currency) => {
+        const metric = document.createElement('div');
+        metric.className = 'metric';
+        const caption = document.createElement('span');
+        text(caption, label);
+        const amount = document.createElement('strong');
+        text(amount, money(value, currency));
+        metric.append(caption, amount);
+        return metric;
+      };
+
+      const renderCard = (budget) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const header = document.createElement('div');
+        header.className = 'card-head';
+        const heading = document.createElement('div');
+        const name = document.createElement('div');
+        name.className = 'name';
+        text(name, budget.name || budget.categoryName || budget.walletName || labels.nameFallback || '');
+        heading.append(name);
+
+        const owner = budget.categoryName
+          ? `${labels.category || ''}${budget.walletName ? ` · ${budget.walletName}` : ''}`
+          : `${labels.wallet || ''}${budget.walletName ? ` · ${budget.walletName}` : ''}`;
+        const subtitle = document.createElement('div');
+        subtitle.className = 'sub';
+        text(subtitle, `${periodLabel(budget.period)}${owner ? ` · ${owner}` : ''}`);
+        heading.append(subtitle);
+
+        const percentage = Number(budget.percentage || 0);
+        const hasProgress = Boolean(budget.progressAvailable && budget.percentage != null);
+        const state = hasProgress
+          ? (budget.status === 'CRITICAL' || percentage >= 90
+            ? 'critical'
+            : budget.status === 'WARNING' || percentage >= 60 ? 'warning' : 'healthy')
+          : '';
+        const badge = document.createElement('span');
+        badge.className = `badge ${state}`;
+        text(badge, hasProgress
+          ? (state === 'healthy' ? labels.healthy : labels[state])
+          : labels.statusUnavailable || labels.progressUnavailable || '');
+        header.append(heading, badge);
+        card.append(header);
+
+        if (hasProgress) {
+          const progress = document.createElement('div');
+          progress.className = 'progress-wrap';
+          const meta = document.createElement('div');
+          meta.className = 'progress-meta';
+          const percentageText = document.createElement('span');
+          text(percentageText, `${Math.round(percentage)}%`);
+          meta.append(percentageText);
+          if (budget.daysLeft != null) {
+            const days = document.createElement('span');
+            text(days, `${budget.daysLeft} ${labels.daysLeft || ''}`);
+            meta.append(days);
+          }
+          const track = document.createElement('div');
+          track.className = 'track';
+          track.setAttribute('role', 'progressbar');
+          track.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, percentage))));
+          track.setAttribute('aria-valuemin', '0');
+          track.setAttribute('aria-valuemax', '100');
+          track.setAttribute('aria-label', labels.progress || 'Progreso');
+          const fill = document.createElement('div');
+          fill.className = `fill ${state}`;
+          fill.style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+          track.append(fill);
+          progress.append(meta, track);
+          card.append(progress);
+        } else {
+          const note = document.createElement('p');
+          note.className = 'unavailable';
+          text(note, budget.progressUnavailableLabel || labels.progressUnavailable || '');
+          card.append(note);
+        }
+
+        const metrics = document.createElement('div');
+        metrics.className = 'metrics';
+        metrics.append(
+          createMetric(labels.spent, budget.spent, budget.currency),
+          createMetric(labels.remaining, budget.remaining, budget.currency),
+          createMetric(labels.limit, budget.budgetLimit, budget.currency)
+        );
+        card.append(metrics);
+        return card;
+      };
+
+      const render = () => {
+        const query = search.value.trim().toLocaleLowerCase(locale);
+        const filtered = budgets.filter((budget) => {
+          const matchesPeriod = selectedPeriod === 'all'
+            || String(budget.period).toLowerCase() === selectedPeriod;
+          const searchable = `${budget.walletName || ''} ${budget.categoryName || ''} ${budget.name || ''}`;
+          return matchesPeriod && searchable.toLocaleLowerCase(locale).includes(query);
+        });
+        const countLabel = filtered.length === 1 ? labels.budgetCountOne : labels.budgetCountMany;
+        count.textContent = filtered.length === budgets.length
+          ? `${budgets.length} ${countLabel || ''}`.trim()
+          : `${filtered.length} / ${budgets.length} ${countLabel || ''}`.trim();
+        content.replaceChildren();
+        content.classList.toggle('is-odd', filtered.length > 1 && filtered.length % 2 === 1);
+        if (!filtered.length) {
+          showEmpty(labels.empty || '');
+          return;
+        }
+        filtered.forEach((budget) => content.append(renderCard(budget)));
+        main.setAttribute('aria-busy', 'false');
+      };
+
+      const closePeriodMenu = () => {
+        periodMenu.hidden = true;
+        periodTrigger.setAttribute('aria-expanded', 'false');
+      };
+
+      const buildPeriodMenu = () => {
+        periodMenu.replaceChildren();
+        const periods = [
+          ['all', labels.all || labels.periodAll || 'Todos'],
+          ['daily', labels.daily || labels.periodDaily || 'Diario'],
+          ['weekly', labels.weekly || labels.periodWeekly || 'Semanal'],
+          ['monthly', labels.monthly || labels.periodMonthly || 'Mensual'],
+          ['yearly', labels.yearly || labels.periodYearly || 'Anual']
+        ];
+        periods.forEach(([value, label]) => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'period-option';
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', String(value === selectedPeriod));
+          option.dataset.value = value;
+          text(option, label);
+          option.addEventListener('click', () => {
+            selectedPeriod = value;
+            periodValue.textContent = label;
+            buildPeriodMenu();
+            closePeriodMenu();
+            render();
+            periodTrigger.focus();
+          });
+          periodMenu.append(option);
+        });
+        periodValue.textContent = periods.find(([value]) => value === selectedPeriod)?.[1] || periods[0][1];
+      };
+
+      const setPayload = (payload) => {
+        labels = payload.labels || labels;
+        locale = payload.locale || locale;
+        root.lang = locale;
+        title.textContent = labels.title || '';
+        search.placeholder = labels.search || '';
+        search.setAttribute('aria-label', labels.search || '');
+        refresh.setAttribute('aria-label', labels.refresh || 'Actualizar presupuestos');
+        buildPeriodMenu();
+        refresh.classList.remove('is-refreshing');
+        refresh.disabled = false;
+        if (payload.status === 'LOADING') {
+          showEmpty(labels.loading || '');
+          main.setAttribute('aria-busy', 'true');
+          return;
+        }
+        budgets = records(payload.data);
+        render();
+      };
+
+      search.addEventListener('input', render);
+      periodTrigger.addEventListener('click', () => {
+        const isOpen = periodTrigger.getAttribute('aria-expanded') === 'true';
+        periodMenu.hidden = isOpen;
+        periodTrigger.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) periodMenu.querySelector('[aria-selected="true"]')?.focus();
+      });
+      periodTrigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          periodTrigger.click();
+        }
+      });
+      periodMenu.addEventListener('keydown', (event) => {
+        const options = [...periodMenu.querySelectorAll('[role="option"]')];
+        const index = options.indexOf(document.activeElement);
+        if (event.key === 'Escape') {
+          closePeriodMenu();
+          periodTrigger.focus();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          options[(index + delta + options.length) % options.length]?.focus();
+        }
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!event.target.closest('.period-picker')) closePeriodMenu();
+      });
+      refresh.addEventListener('click', () => {
+        if (!initialized) return;
+        refresh.classList.add('is-refreshing');
+        refresh.disabled = true;
+        main.setAttribute('aria-busy', 'true');
+        emit('tools/call', {name: 'listBudgets', arguments: {}});
+      });
+
+      window.addEventListener('message', ({data}) => {
+        if (!data) return;
+        if (data.id === initializeId && data.result) {
+          setTheme(data.result.hostContext);
+          initialized = true;
+          emit('ui/notifications/initialized', {});
+          reportSize();
+          return;
+        }
+        if (data.method === 'ui/notifications/host-context-changed') setTheme(data.params);
+        if (!initialized || data.method !== 'ui/notifications/tool-result') return;
+        const result = data.params?.result || data.params || {};
+        const payload = result._meta?.['io.bflow/budgets']
+          || result.meta?.['io.bflow/budgets']
+          || (result.labels ? result : null);
+        if (result.isError || result.code) {
+          refresh.classList.remove('is-refreshing');
+          refresh.disabled = false;
+          showError(result);
+          return;
+        }
+        if (payload) {
+          setPayload(payload);
+          return;
+        }
+        if (result.content?.[0]?.text) {
+          refresh.classList.remove('is-refreshing');
+          refresh.disabled = false;
+          setPayload({labels, data: {budgets: []}});
+          showError(result);
+        }
+      });
+
+      initializeId = emit('ui/initialize', {
+        appInfo: {name: 'BFlow budgets', version: '1.2.0'},
+        protocolVersion: '2026-01-26',
+        appCapabilities: {}
+      });
+    })();
+  </script>
+</body>
+</html>

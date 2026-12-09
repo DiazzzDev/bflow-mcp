@@ -44,7 +44,7 @@ public class ListWalletsTool {
             annotations = @McpTool.McpAnnotations(title = "List wallets",
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
-    @RequiresScope("bflow-mcp/wallets.read")
+    @RequiresScope("https://mcp.bflow-studio.com/wallets.read")
     public String listWallets() {
         return bflowApiClient.get("/api/v1/wallets", String.class);
     }

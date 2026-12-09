@@ -23,7 +23,7 @@ class ListBudgetsToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void summarizesCalculatedProgressAndKeepsTheIdentifierOutOfModelText() {
-        authenticateAs("user-123", "bflow-mcp/budgets.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/budgets.read");
         mockBflowApi.expect(requestTo("http://bflow-api-under-test/api/v1/budgets"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("{\"data\":{\"content\":[{"

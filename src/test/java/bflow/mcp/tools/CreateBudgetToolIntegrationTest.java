@@ -28,7 +28,7 @@ class CreateBudgetToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void withoutConfirmationReturnsAPreviewAndCallsNothing() {
-        authenticateAs("user-123", "bflow-mcp/budgets.write");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/budgets.write");
 
         // No expectation registered: if this reaches BflowApiClient at
         // all, mockBflowApi.verify() below fails.
@@ -45,7 +45,7 @@ class CreateBudgetToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void withConfirmationTrueActuallyCreatesTheBudget() {
-        authenticateAs("user-123", "bflow-mcp/budgets.write");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/budgets.write");
 
         String budgetJson = "{\"data\":{\"id\":\"b-1\"},\"success\":true}";
 

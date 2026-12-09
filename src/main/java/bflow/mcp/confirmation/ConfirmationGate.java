@@ -80,7 +80,11 @@ public class ConfirmationGate {
         response.put("labels", Map.of(
                 "title", messageService.get("tool.confirmation.title"),
                 "confirm", messageService.get("tool.confirmation.confirm"),
-                "cancel", messageService.get("tool.confirmation.cancel")));
+                "cancel", messageService.get("tool.confirmation.cancel"),
+                "processing", messageService.get("tool.confirmation.processing"),
+                "completed", messageService.get("tool.confirmation.completed"),
+                "failed", messageService.get("tool.confirmation.failed"),
+                "cancelled", messageService.get("tool.confirmation.cancelled")));
 
         try {
             return objectMapper.writeValueAsString(response);

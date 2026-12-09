@@ -220,15 +220,15 @@ class McpTransportUiMetadataIntegrationTest extends AbstractToolIntegrationTest 
 
     private void stubTransportJwt() {
         List<String> scopes = List.of(
-                "bflow-mcp/transactions.write",
-                "bflow-mcp/budgets.read",
-                "bflow-mcp/budgets.write",
-                "bflow-mcp/transactions.read",
-                "bflow-mcp/transactions.write",
-                "bflow-mcp/recurring.read",
-                "bflow-mcp/recurring.write",
-                "bflow-mcp/wallets.read",
-                "bflow-mcp/categories.read");
+                "https://mcp.bflow-studio.com/transactions.write",
+                "https://mcp.bflow-studio.com/budgets.read",
+                "https://mcp.bflow-studio.com/budgets.write",
+                "https://mcp.bflow-studio.com/transactions.read",
+                "https://mcp.bflow-studio.com/transactions.write",
+                "https://mcp.bflow-studio.com/recurring.read",
+                "https://mcp.bflow-studio.com/recurring.write",
+                "https://mcp.bflow-studio.com/wallets.read",
+                "https://mcp.bflow-studio.com/categories.read");
         Jwt jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "none")
                 .subject("transport-test-user")

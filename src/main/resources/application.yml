@@ -30,12 +30,10 @@ bflow:
     # never to the database or a Java bean inside it (ADR-0009/0010).
     base-url: ${BFLOW_API_BASE_URL:https://api.bflow-studio.com}
   mcp:
-    # This instance's own public URL. Advertised as the "authorization
-    # server" in Protected Resource Metadata so MCP clients discover
-    # OUR /oauth/authorize + /oauth/token proxy instead of Cognito's
-    # real ones (which reject the RFC 8707 `resource` param every
-    # spec-compliant MCP client sends). See OAuthProxyController.
+    # This instance's public URL, used for discovery and the MCP resource.
     public-base-url: ${BFLOW_MCP_PUBLIC_BASE_URL:http://localhost:8081}
+    # Stable URL resource identifier Cognito binds into access-token aud.
+    resource-identifier: ${BFLOW_MCP_RESOURCE_IDENTIFIER:https://mcp.bflow-studio.com}
     proxy:
       # Secret this service signs its own JWTs with (DCR client_id
       # tokens and outer-state tokens, ProxyTokenCodec) — never reused
@@ -50,7 +48,7 @@ bflow:
         # Exact client_id URLs accepted as OAuth Client ID Metadata
         # Documents (docs/adr/0004). Comma-separated; empty (default)
         # disables CIMD. DCR keeps working either way.
-        allowed-client-ids: ${BFLOW_MCP_PROXY_CIMD_ALLOWED_CLIENT_IDS:}
+        allowed-client-ids: ${BFLOW_MCP_CIMD_ALLOWED_CLIENT_IDS:${BFLOW_MCP_PROXY_CIMD_ALLOWED_CLIENT_IDS:}}
   cognito:
     # The Hosted UI domain, NOT the issuer URL — this is where the real
     # /oauth2/authorize and /oauth2/token endpoints actually live.

@@ -78,7 +78,7 @@ public class UpdateTransactionTool {
                     readOnlyHint = false, destructiveHint = true,
                     idempotentHint = true, openWorldHint = false),
             metaProvider = ConfirmationUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/transactions.write")
+    @RequiresScope("https://mcp.bflow-studio.com/transactions.write")
     public String updateTransaction(
             @McpToolParam(description = "EXPENSE or INCOME — must match the "
                     + "transaction's actual type") final String type,

@@ -137,7 +137,7 @@ public abstract class AbstractToolIntegrationTest {
      *
      * @param subject the JWT subject (BFlow user id).
      * @param scopes granted scopes, without the {@code SCOPE_} prefix,
-     *      e.g. {@code "bflow-mcp/wallets.read"}.
+     *      e.g. {@code "https://mcp.bflow-studio.com/wallets.read"}.
      */
     protected void authenticateAs(final String subject, final String... scopes) {
         List<GrantedAuthority> authorities = List.of(scopes).stream()

@@ -193,7 +193,8 @@ class McpAppsUiTest {
                     .isEqualTo("true");
             assertThat(app.locator("#submit").innerText()).isEqualTo("Save income");
             assertThat(app.locator("#category").inputValue()).isEmpty();
-            app.locator("#category").selectOption("c2");
+            app.locator("#category-trigger").click();
+            app.locator("#category-menu [data-value='c2']").click();
             app.locator("#name").fill("Lunch");
             app.locator("#amount").fill("12.50");
             app.locator("#date").fill("2026-10-25");
