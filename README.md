@@ -110,21 +110,21 @@ first (see [Security](#security)).
 
 | Tool | Scope | Description |
 |------|-------|-------------|
-| `listWallets` | `bflow-mcp/wallets.read` | Wallets you own or belong to |
-| `listCategories` | `bflow-mcp/categories.read` | Transaction categories with id, name, type, icon and color — used to pick a category when creating transactions or budgets |
-| `listTransactions` | `bflow-mcp/transactions.read` | Your expenses, incomes and transfers across all wallets |
-| `listBudgets` | `bflow-mcp/budgets.read` | Your budgets across all wallets |
-| `listRecurring` | `bflow-mcp/recurring.read` | Scheduled recurring expenses and incomes |
-| `openTransactionForm` | `bflow-mcp/transactions.write` | Opens a transaction form; it only proposes the later write |
+| `listWallets` | `https://mcp.bflow-studio.com/wallets.read` | Wallets you own or belong to |
+| `listCategories` | `https://mcp.bflow-studio.com/categories.read` | Transaction categories with id, name, type, icon and color — used to pick a category when creating transactions or budgets |
+| `listTransactions` | `https://mcp.bflow-studio.com/transactions.read` | Your expenses, incomes and transfers across all wallets |
+| `listBudgets` | `https://mcp.bflow-studio.com/budgets.read` | Your budgets across all wallets |
+| `listRecurring` | `https://mcp.bflow-studio.com/recurring.read` | Scheduled recurring expenses and incomes |
+| `openTransactionForm` | `https://mcp.bflow-studio.com/transactions.write` | Opens a transaction form; it only proposes the later write |
 
 ### Write (require confirmation)
 
 | Tool | Scope | Description |
 |------|-------|-------------|
-| `createTransaction` | `bflow-mcp/transactions.write` | Adds a one-off expense or income. Safe to retry with an idempotency key |
-| `updateTransaction` | `bflow-mcp/transactions.write` | Replaces an existing expense or income entry |
-| `createBudget` | `bflow-mcp/budgets.write` | Creates a budget for one wallet (daily, weekly or monthly) |
-| `createRecurringTransaction` | `bflow-mcp/recurring.write` | Creates a recurring expense or income schedule; BFlow generates the transactions |
+| `createTransaction` | `https://mcp.bflow-studio.com/transactions.write` | Adds a one-off expense or income. Safe to retry with an idempotency key |
+| `updateTransaction` | `https://mcp.bflow-studio.com/transactions.write` | Replaces an existing expense or income entry |
+| `createBudget` | `https://mcp.bflow-studio.com/budgets.write` | Creates a budget for one wallet (daily, weekly or monthly) |
+| `createRecurringTransaction` | `https://mcp.bflow-studio.com/recurring.write` | Creates a recurring expense or income schedule; BFlow generates the transactions |
 
 Not available on purpose: money transfers, payments, deletions and anything
 touching your subscription or account settings.
@@ -171,6 +171,15 @@ decisions specific to this repo (start with
 if something OAuth-related breaks). The authorization model and
 security boundaries this service implements are documented in
 [`BFlow-Financial-Engine`'s ADR-0009 and ADR-0010](https://github.com/DiazzzDev/BFlow-Financial-Engine/tree/main/docs/adr).
+
+OAuth authorization uses Cognito's native Client ID Metadata Document
+(CIMD) policies for approved public MCP clients, while the existing DCR
+shim remains for compatibility. MCP tokens carry an audience bound to
+`https://mcp.bflow-studio.com`; the service checks the Cognito issuer,
+audience, and per-tool scope. Cognito Managed Login can reuse a valid
+browser session across BFlow app clients. A frontend password session
+created through the Cognito API does not establish that browser SSO
+cookie; see [ADR-0004](./docs/adr/0004-client-id-metadata-documents-alongside-dcr.md).
 
 ## Infrastructure
 

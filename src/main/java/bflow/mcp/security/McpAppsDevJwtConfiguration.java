@@ -61,13 +61,13 @@ public class McpAppsDevJwtConfiguration {
             return Jwt.withTokenValue(token)
                     .header("alg", "none")
                     .subject("mcp-apps-local-user")
-                    .claim("scope", "bflow-mcp/budgets.read "
-                            + "bflow-mcp/wallets.read bflow-mcp/categories.read "
-                            + "bflow-mcp/transactions.read "
-                            + "bflow-mcp/transactions.write "
-                            + "bflow-mcp/budgets.write "
-                            + "bflow-mcp/recurring.read "
-                            + "bflow-mcp/recurring.write")
+                    .claim("scope", "https://mcp.bflow-studio.com/budgets.read "
+                            + "https://mcp.bflow-studio.com/wallets.read https://mcp.bflow-studio.com/categories.read "
+                            + "https://mcp.bflow-studio.com/transactions.read "
+                            + "https://mcp.bflow-studio.com/transactions.write "
+                            + "https://mcp.bflow-studio.com/budgets.write "
+                            + "https://mcp.bflow-studio.com/recurring.read "
+                            + "https://mcp.bflow-studio.com/recurring.write")
                     .build();
         };
     }

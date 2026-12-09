@@ -162,8 +162,19 @@ It cannot see:
 - New AI platforms are onboarded in `BFLOW_MCP_PROXY_ALLOWED_REDIRECT_URIS`
   (DCR allowlist), not in `cognito_extra_callback_urls`, which only covers
   clients that present the real Cognito client id. A platform that identifies
-  itself with a Client ID Metadata Document is also listed, by its `client_id`
-  URL, in `BFLOW_MCP_PROXY_CIMD_ALLOWED_CLIENT_IDS` (see ADR-0004).
+  itself with a Client ID Metadata Document must be listed both in a native
+  Cognito CIMD policy for `bflow-mcp-agent-client` and in
+  `BFLOW_MCP_CIMD_ALLOWED_CLIENT_IDS` (see ADR-0004). The policy's patterns
+  should be exact URLs wherever possible.
+- This repository's Terraform does not yet declare a CIMD policy. Create it
+  with the Cognito console or `aws cognito-idp create-cimd-policy`, using the
+  existing MCP app client ID and only verified external metadata URL patterns.
+  CIMD is separate from Cognito's dynamic client registration switch.
+- The native Cognito resource server identifier for resource binding is
+  `https://mcp.bflow-studio.com`, matching `mcp_public_base_url`. Its scopes
+  are also URL-prefixed, and the MCP resource server now rejects access tokens
+  whose `aud` is not that URL. The old `bflow-mcp` resource server remains
+  available during rollout.
 
 ## CI/CD
 

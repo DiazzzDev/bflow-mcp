@@ -59,14 +59,14 @@ public class AuthorizationServerMetadataController {
      */
     private static final List<String> SCOPES_SUPPORTED = List.of(
             "openid",
-            "bflow-mcp/wallets.read",
-            "bflow-mcp/transactions.read",
-            "bflow-mcp/transactions.write",
-            "bflow-mcp/budgets.read",
-            "bflow-mcp/budgets.write",
-            "bflow-mcp/recurring.read",
-            "bflow-mcp/recurring.write",
-            "bflow-mcp/categories.read"
+            "https://mcp.bflow-studio.com/wallets.read",
+            "https://mcp.bflow-studio.com/transactions.read",
+            "https://mcp.bflow-studio.com/transactions.write",
+            "https://mcp.bflow-studio.com/budgets.read",
+            "https://mcp.bflow-studio.com/budgets.write",
+            "https://mcp.bflow-studio.com/recurring.read",
+            "https://mcp.bflow-studio.com/recurring.write",
+            "https://mcp.bflow-studio.com/categories.read"
     );
 
     /** This instance's own public URL — also the published {@code issuer}. */

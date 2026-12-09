@@ -36,6 +36,34 @@ ID. The Host waits for `ui/notifications/initialized` before sending tool
 input/result. The views now apply theme both from the initialize result and
 later partial context updates, and report dimensions with `ResizeObserver`.
 
+## User-first visual and interaction rules
+
+Keep the three MCP App resources visually consistent with BFlow: use the
+brand orange for primary actions, calm neutral surfaces, clear text hierarchy,
+and the host's light/dark theme. The views should remain self-contained HTML
+with no remote fonts, scripts, stylesheets, or image requests.
+
+- Make the next useful action easy to spot, and keep secondary actions visually
+  quieter. Give controls at least a 44 px target where the host allows it.
+- Show loading, empty, unavailable, success, and failure states in plain
+  language. Disable an action while it is processing so a repeated tap cannot
+  duplicate a write.
+- Keep forms short and responsive: show required fields first, mark optional
+  details, and keep submit reachable on small screens.
+- Preserve visible keyboard focus, semantic labels, status announcements,
+  sufficient contrast, and reduced-motion preferences.
+- Apply the host theme at initialization and whenever its context changes. Test
+  narrow layouts and both themes when changing a resource.
+
+## Preview a resource without MCP data
+
+Open any HTML file under `src/main/resources/mcp-ui/` directly in a browser to
+see a local sample state. The banner identifies sample data, form submission
+and confirmation actions are disabled, and budget refresh does not call a tool.
+When serving a resource from a local web server, append `?preview=1` to its URL.
+The preview branch only runs in a top-level page; embedded MCP Apps continue to
+wait for host initialization and real tool data.
+
 ## What was wrong in the original views
 
 All three HTML files sent `ui/initialize` with `{capabilities:{}}`, omitting

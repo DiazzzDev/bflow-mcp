@@ -100,7 +100,7 @@ public class CreateTransactionTool {
                     readOnlyHint = false, destructiveHint = false,
                     idempotentHint = false, openWorldHint = false),
             metaProvider = ConfirmationUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/transactions.write")
+    @RequiresScope("https://mcp.bflow-studio.com/transactions.write")
     public String createTransaction(
             @McpToolParam(description = "EXPENSE or INCOME") final String type,
             @McpToolParam(description = "Short title, 1-50 characters") final String title,

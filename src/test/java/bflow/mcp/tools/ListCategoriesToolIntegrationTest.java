@@ -28,7 +28,7 @@ class ListCategoriesToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void returnsCategoriesAndForwardsTheExpectedHeaders() {
-        authenticateAs("user-123", "bflow-mcp/categories.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/categories.read");
 
         String categoriesJson = "{\"data\":[{\"id\":\"c-1\",\"name\":\"Food\","
                 + "\"type\":\"EXPENSE\",\"icon\":\"fork\",\"color\":\"#FF0000\"}],"
@@ -63,7 +63,7 @@ class ListCategoriesToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void translatesAResourceAccessDeniedResponseFromBflow() {
-        authenticateAs("user-123", "bflow-mcp/categories.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/categories.read");
 
         mockBflowApi.expect(requestTo("http://bflow-api-under-test/api/v1/categories"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN)

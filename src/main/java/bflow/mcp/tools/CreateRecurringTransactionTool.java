@@ -75,7 +75,7 @@ public class CreateRecurringTransactionTool {
                     readOnlyHint = false, destructiveHint = false,
                     idempotentHint = false, openWorldHint = false),
             metaProvider = ConfirmationUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/recurring.write")
+    @RequiresScope("https://mcp.bflow-studio.com/recurring.write")
     public String createRecurringTransaction(
             @McpToolParam(description = "EXPENSE or INCOME") final String type,
             @McpToolParam(description = "Short title") final String title,

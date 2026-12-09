@@ -25,6 +25,32 @@ resource "aws_cognito_resource_server" "mcp" {
   }
 }
 
+# Cognito resource binding (RFC 8707) requires the `resource` value to be a
+# URL and custom scopes to belong to the resource server with that exact
+# identifier. Keep the legacy `bflow-mcp` server during migration so existing
+# grants and app-client configuration remain intact.
+resource "aws_cognito_resource_server" "mcp_native" {
+  count        = var.manage_cognito ? 1 : 0
+  user_pool_id = var.cognito_user_pool_id
+  identifier   = var.cognito_mcp_resource_identifier
+  name         = "BFlow MCP (resource-bound)"
+
+  dynamic "scope" {
+    for_each = var.cognito_scopes
+    content {
+      scope_name        = scope.key
+      scope_description = scope.value
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.cognito_mcp_resource_identifier == var.mcp_public_base_url
+      error_message = "cognito_mcp_resource_identifier must match mcp_public_base_url for Cognito resource binding."
+    }
+  }
+}
+
 resource "aws_cognito_user_pool_client" "mcp" {
   count        = var.manage_cognito ? 1 : 0
   user_pool_id = var.cognito_user_pool_id
@@ -38,12 +64,13 @@ resource "aws_cognito_user_pool_client" "mcp" {
 
   allowed_oauth_scopes = concat(
     ["openid"],
-    [for scope in keys(var.cognito_scopes) : "${aws_cognito_resource_server.mcp[0].identifier}/${scope}"]
+    [for scope in keys(var.cognito_scopes) : "${aws_cognito_resource_server.mcp[0].identifier}/${scope}"],
+    [for scope in keys(var.cognito_scopes) : "${aws_cognito_resource_server.mcp_native[0].identifier}/${scope}"]
   )
 
-  # Since the DCR shim (ADR-0002) Cognito only sees bflow-mcp's own fixed
-  # callback for every platform that connects through /oauth/register. New
-  # platforms are onboarded in application.yml, not here.
+  # DCR shim clients use bflow-mcp's fixed callback. Native CIMD clients
+  # retain their own metadata-declared callback and are checked by Cognito's
+  # CIMD policy.
   callback_urls = distinct(concat(
     ["${var.mcp_public_base_url}/oauth/callback"],
     var.cognito_extra_callback_urls

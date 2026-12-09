@@ -46,7 +46,7 @@ public class ListCategoriesTool {
             annotations = @McpTool.McpAnnotations(title = "List categories",
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
-    @RequiresScope("bflow-mcp/categories.read")
+    @RequiresScope("https://mcp.bflow-studio.com/categories.read")
     public String listCategories() {
         return bflowApiClient.get("/api/v1/categories", String.class);
     }

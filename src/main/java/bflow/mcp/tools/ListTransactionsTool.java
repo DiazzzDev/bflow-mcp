@@ -39,7 +39,7 @@ public class ListTransactionsTool {
             annotations = @McpTool.McpAnnotations(title = "List transactions",
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
-    @RequiresScope("bflow-mcp/transactions.read")
+    @RequiresScope("https://mcp.bflow-studio.com/transactions.read")
     public String listTransactions() {
         return bflowApiClient.get("/api/v1/transactions", String.class);
     }
