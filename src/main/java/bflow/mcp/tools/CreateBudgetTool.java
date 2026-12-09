@@ -79,7 +79,7 @@ public class CreateBudgetTool {
                     readOnlyHint = false, destructiveHint = false,
                     idempotentHint = false, openWorldHint = false),
             metaProvider = ConfirmationUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/budgets.write")
+    @RequiresScope("https://mcp.bflow-studio.com/budgets.write")
     public String createBudget(
             @McpToolParam(description = "Wallet this budget applies to")
                 final String walletId,

@@ -16,12 +16,9 @@ import org.springframework.stereotype.Component;
  * 2025-11-25).
  *
  * <p>Same idea as {@link RedirectUriAllowlist}: an exact-match list, one
- * config entry per platform. It is what keeps CIMD safe here. The proxy
- * only ever downloads a metadata document from a URL an operator
- * approved, so a client cannot make it fetch an arbitrary address
- * (SSRF), and it only trusts clients whose identity the operator chose
- * to trust. Open it to arbitrary HTTPS URLs only after adding SSRF
- * protection to the fetcher (see ADR-0004).</p>
+ * config entry per approved platform. It controls which CIMD client IDs
+ * the MCP-facing authorization metadata advertises and accepts. Cognito's
+ * native CIMD policy independently validates the document and redirect.</p>
  *
  * <p>An empty list, the default, disables CIMD: nothing is advertised
  * and no {@code https://} {@code client_id} is accepted.</p>

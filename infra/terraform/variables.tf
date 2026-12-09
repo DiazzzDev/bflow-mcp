@@ -165,6 +165,12 @@ variable "cognito_resource_server_identifier" {
   default = "bflow-mcp"
 }
 
+variable "cognito_mcp_resource_identifier" {
+  type        = string
+  description = "URL used for Cognito resource binding and as the MCP access-token audience. Must equal mcp_public_base_url."
+  default     = "https://mcp.bflow-studio.com"
+}
+
 variable "cognito_app_client_name" {
   type    = string
   default = "bflow-mcp-agent-client"

@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,10 +29,9 @@ import org.springframework.web.util.UriUtils;
  * {@code /oauth2/token} endpoints, plus the callback leg of bflow-mcp's
  * own stateless DCR shim (ADR-0002).
  *
- * <p>Cognito does not implement RFC 8707 (Resource Indicators): it
- * rejects any request carrying a {@code resource} parameter, which
- * every spec-compliant MCP client sends unconditionally. This class
- * strips that parameter on the way through, same as before.</p>
+ * <p>Cognito Managed Login supports RFC 8707 resource binding. The
+ * {@code resource} parameter is forwarded so access tokens are bound to
+ * this MCP server's URL.</p>
  *
  * <p>It now also does one more substitution on {@code /oauth/authorize}
  * and {@code /oauth/token}: the {@code client_id} an MCP client
@@ -53,10 +50,9 @@ import org.springframework.web.util.UriUtils;
  *
  * <p>A {@code client_id} can also be an allowlisted
  * {@code https://} URL: an OAuth Client ID Metadata Document (CIMD,
- * ADR-0004). {@link #authorize} then checks the requested
- * {@code redirect_uri} against the redirect URIs that document
- * declares (and still against {@link RedirectUriAllowlist}), and
- * everything after that is identical to the DCR path.</p>
+ * ADR-0004). Cognito validates the metadata document against a native
+ * CIMD policy and uses the CIMD client ID and its redirect URI directly.
+ * DCR clients continue through the existing compatibility shim.</p>
  *
  * <p>Cognito's real token response (and its {@code iss} claim) still
  * passes through {@link #token} unmodified — this proxy mints no
@@ -67,14 +63,9 @@ import org.springframework.web.util.UriUtils;
 @RestController
 public class OAuthProxyController {
 
-    private static final Logger LOG = LoggerFactory.getLogger(OAuthProxyController.class);
-
-    /** Longest {@code client_id} written to the log, so a rejected one cannot flood it. */
-    private static final int MAX_LOGGED_CLIENT_ID_LENGTH = 200;
-
-    /** Query/form params this proxy substitutes rather than forwards verbatim. */
+    /** Query params the legacy DCR compatibility flow substitutes. */
     private static final Set<String> SUBSTITUTED_PARAMS =
-            Set.of("resource", "client_id", "redirect_uri", "state");
+            Set.of("client_id", "redirect_uri", "state");
 
     /** Cognito parameter that selects a configured federation provider. */
     private static final String IDENTITY_PROVIDER_PARAM = "identity_provider";
@@ -85,7 +76,7 @@ public class OAuthProxyController {
     /** bflow-mcp's own public URL — used to build the fixed Cognito-facing callback. */
     private final String publicBaseUrl;
 
-    /** The one real, static Cognito App Client id every DCR or CIMD client_id maps to. */
+    /** The one existing Cognito App Client id every DCR shim client maps to. */
     private final String cognitoAppClientId;
 
     /** Optional provider used only when the OAuth client does not choose one itself. */
@@ -94,7 +85,6 @@ public class OAuthProxyController {
     private final ProxyTokenCodec tokenCodec;
     private final RedirectUriAllowlist allowlist;
     private final CimdClientAllowlist cimdAllowlist;
-    private final CimdMetadataClient cimdClient;
 
     /** Client used to forward the token exchange to Cognito. */
     private final RestClient restClient;
@@ -117,8 +107,6 @@ public class OAuthProxyController {
      *      platform being removed from config.
      * @param cimdAllowlist the {@code client_id} URLs accepted as CIMD
      *      clients; empty means CIMD is off.
-     * @param cimdClient resolves an allowlisted CIMD {@code client_id}
-     *      to the redirect URIs its metadata document declares.
      * @param oauthProxyRestClient the client used to forward the token
      *      exchange to Cognito — {@code RestClientConfig}'s bean, not
      *      built inline, so a test can bind a mock server to it (same
@@ -133,7 +121,6 @@ public class OAuthProxyController {
             final ProxyTokenCodec tokenCodec,
             final RedirectUriAllowlist allowlist,
             final CimdClientAllowlist cimdAllowlist,
-            final CimdMetadataClient cimdClient,
             final RestClient oauthProxyRestClient) {
         this.hostedUiDomain = hostedUiDomain;
         this.publicBaseUrl = publicBaseUrl;
@@ -142,7 +129,6 @@ public class OAuthProxyController {
         this.tokenCodec = tokenCodec;
         this.allowlist = allowlist;
         this.cimdAllowlist = cimdAllowlist;
-        this.cimdClient = cimdClient;
         this.restClient = oauthProxyRestClient;
     }
 
@@ -156,9 +142,8 @@ public class OAuthProxyController {
      * @param params every query parameter the client sent.
      * @return a redirect to Cognito's real authorize endpoint.
      * @throws ResponseStatusException 400 if {@code client_id} doesn't
-     *      decode (DCR) or isn't an allowlisted, valid CIMD client, or
-     *      {@code redirect_uri} doesn't match the registration or the
-     *      metadata document, or isn't currently allowlisted.
+     *      decode (DCR) or isn't allowlisted (CIMD), or a DCR
+     *      {@code redirect_uri} doesn't match its registration.
      */
     @GetMapping("/oauth/authorize")
     public RedirectView authorize(@RequestParam final Map<String, String> params) {
@@ -166,12 +151,15 @@ public class OAuthProxyController {
         String requestedRedirectUri = params.get("redirect_uri");
 
         if (CimdClientAllowlist.isCimdClientId(clientId)) {
-            requireValidCimdRedirect(clientId, requestedRedirectUri);
+            requireAllowlistedCimdClient(clientId);
         } else {
             requireValidDcrRedirect(clientId, requestedRedirectUri);
         }
 
-        String outerState = tokenCodec.encodeCallbackState(requestedRedirectUri, params.get("state"));
+        boolean nativeCimd = CimdClientAllowlist.isCimdClientId(clientId);
+        String state = nativeCimd
+                ? params.get("state")
+                : tokenCodec.encodeCallbackState(requestedRedirectUri, params.get("state"));
 
         UriComponentsBuilder target = UriComponentsBuilder
                 .fromUriString("https://" + hostedUiDomain + "/oauth2/authorize");
@@ -189,9 +177,11 @@ public class OAuthProxyController {
             target.queryParam(encodeQueryParam(IDENTITY_PROVIDER_PARAM), encodeQueryParam(defaultIdentityProvider));
         }
 
-        target.queryParam(encodeQueryParam("client_id"), encodeQueryParam(cognitoAppClientId));
-        target.queryParam(encodeQueryParam("redirect_uri"), encodeQueryParam(cognitoFacingCallbackUri()));
-        target.queryParam(encodeQueryParam("state"), encodeQueryParam(outerState));
+        target.queryParam(encodeQueryParam("client_id"),
+                encodeQueryParam(nativeCimd ? clientId : cognitoAppClientId));
+        target.queryParam(encodeQueryParam("redirect_uri"),
+                encodeQueryParam(nativeCimd ? requestedRedirectUri : cognitoFacingCallbackUri()));
+        target.queryParam(encodeQueryParam("state"), encodeQueryParam(state));
 
         return new RedirectView(target.build(true).toUriString());
     }
@@ -252,10 +242,12 @@ public class OAuthProxyController {
 
     /**
      * Proxies the token exchange: forwards the POST to Cognito's real
-     * token endpoint, with {@code resource} stripped and, for a DCR or
-     * allowlisted CIMD client, both {@code client_id} AND {@code redirect_uri} mapped
-     * to the fixed values {@link #authorize} actually presented to
-     * Cognito. Both have to move together: Cognito ties an
+     * token endpoint with {@code resource} preserved. DCR clients have
+     * their {@code client_id} and {@code redirect_uri} mapped to the
+     * fixed values {@link #authorize} presented to Cognito; CIMD clients
+     * retain their public URL client ID and redirect URI for Cognito's
+     * native policy validation. For DCR, both values have to move
+     * together: Cognito ties an
      * authorization code to the exact {@code redirect_uri} used to
      * request it (RFC 6749 §4.1.3), and since {@link #authorize}
      * substitutes {@link #cognitoFacingCallbackUri()} for the caller's
@@ -287,20 +279,20 @@ public class OAuthProxyController {
         // (form param iteration order isn't guaranteed to see client_id
         // before redirect_uri).
         String presentedClientId = formParams.getFirst("client_id");
-        boolean isProxiedClient = presentedClientId != null
-                && (isDcrClientId(presentedClientId) || cimdAllowlist.isAllowed(presentedClientId));
+        boolean isDcrClient = presentedClientId != null && isDcrClientId(presentedClientId);
+        if (CimdClientAllowlist.isCimdClientId(presentedClientId)
+                && !cimdAllowlist.isAllowed(presentedClientId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid client_id");
+        }
 
         MultiValueMap<String, String> forwarded = new LinkedMultiValueMap<>();
         formParams.forEach((key, values) -> {
-            if ("resource".equals(key)) {
-                return;
-            }
             if ("client_id".equals(key)) {
                 forwarded.put("client_id",
-                        List.of(isProxiedClient ? cognitoAppClientId : presentedClientId));
+                        List.of(isDcrClient ? cognitoAppClientId : presentedClientId));
                 return;
             }
-            if ("redirect_uri".equals(key) && isProxiedClient) {
+            if ("redirect_uri".equals(key) && isDcrClient) {
                 forwarded.put("redirect_uri", List.of(cognitoFacingCallbackUri()));
                 return;
             }
@@ -347,48 +339,24 @@ public class OAuthProxyController {
     }
 
     /**
-     * Checks an allowlisted CIMD {@code client_id} and that the
-     * requested {@code redirect_uri} is declared by its metadata
-     * document and is also on the proxy's own redirect allowlist.
+     * Checks that a CIMD {@code client_id} is on the local allowlist.
+     * Cognito's native CIMD policy fetches the document and validates
+     * the requested redirect URI.
      * @param clientId the {@code client_id} URL the request presented.
-     * @param requestedRedirectUri the {@code redirect_uri} it asked for.
-     * @throws ResponseStatusException 400 if the client is rejected or
-     *      the redirect URI does not pass both checks.
+     * @throws ResponseStatusException 400 if the client is not allowlisted.
      */
-    private void requireValidCimdRedirect(final String clientId, final String requestedRedirectUri) {
-        Set<String> documentRedirectUris;
-        try {
-            documentRedirectUris = cimdClient.redirectUrisFor(clientId);
-        } catch (InvalidCimdClientException e) {
-            LOG.warn("Rejected CIMD client_id '{}': {}", forLog(clientId), e.getMessage());
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid client_id", e);
+    private void requireAllowlistedCimdClient(final String clientId) {
+        if (!cimdAllowlist.isAllowed(clientId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid client_id");
         }
-
-        if (!documentRedirectUris.contains(requestedRedirectUri)
-                || !allowlist.isAllowed(requestedRedirectUri)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "redirect_uri does not match this client's metadata");
-        }
-    }
-
-    /**
-     * @param value request-controlled text.
-     * @return it with anything outside printable ASCII replaced and
-     *      its length capped, safe to write to a log line.
-     */
-    private static String forLog(final String value) {
-        String printable = value.replaceAll("[^\\x20-\\x7E]", "?");
-        return printable.length() > MAX_LOGGED_CLIENT_ID_LENGTH
-                ? printable.substring(0, MAX_LOGGED_CLIENT_ID_LENGTH)
-                : printable;
     }
 
     /**
      * bflow-mcp's own callback URL, as registered in Cognito's App
      * Client ({@code infra/terraform/variables.tf}'s
      * {@code cognito_extra_callback_urls}) — the single fixed {@code redirect_uri}
-     * every {@link #authorize} call now sends to Cognito, regardless of
-     * which real platform is behind the DCR {@code client_id}.
+     * sent to Cognito for DCR shim clients. Native CIMD clients use the
+     * redirect URI declared by their metadata document.
      * @return {@code publicBaseUrl + "/oauth/callback"}.
      */
     private String cognitoFacingCallbackUri() {

@@ -31,7 +31,7 @@ class ListWalletsToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void returnsWalletsAndForwardsTheExpectedHeaders() {
-        authenticateAs("user-123", "bflow-mcp/wallets.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/wallets.read");
 
         String walletsJson = "{\"data\":{\"content\":[{\"id\":\"w-1\","
                 + "\"name\":\"Personal\"}]},\"success\":true}";
@@ -51,7 +51,7 @@ class ListWalletsToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void forwardsTheAcceptedLanguageToBflow() {
-        authenticateAs("user-123", "bflow-mcp/wallets.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/wallets.read");
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(HttpHeaders.ACCEPT_LANGUAGE, "en-US,en;q=0.9");
         RequestContextHolder.setRequestAttributes(
@@ -83,7 +83,7 @@ class ListWalletsToolIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void translatesAResourceAccessDeniedResponseFromBflow() {
-        authenticateAs("user-123", "bflow-mcp/wallets.read");
+        authenticateAs("user-123", "https://mcp.bflow-studio.com/wallets.read");
 
         mockBflowApi.expect(requestTo("http://bflow-api-under-test/api/v1/wallets"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN)

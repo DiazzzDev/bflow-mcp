@@ -36,7 +36,7 @@ public class ListRecurringTool {
             annotations = @McpTool.McpAnnotations(title = "List recurring transactions",
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
-    @RequiresScope("bflow-mcp/recurring.read")
+    @RequiresScope("https://mcp.bflow-studio.com/recurring.read")
     public String listRecurring() {
         return bflowApiClient.get("/api/v1/recurring", String.class);
     }

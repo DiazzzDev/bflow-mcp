@@ -70,10 +70,10 @@ clean response — there's no compiler check for this, only the explicit
 Authentication (getting a token in the first place) is a distinct
 concern from everything above, which only runs once a valid token is
 already presented. See `docs/adr/0001-oauth-proxy-for-cognito-mcp-incompatibilities.md`
-for the full story — short version: `OAuthProxyController` and
-`AuthorizationServerMetadataController` exist entirely to work around
-things Cognito doesn't support that the MCP spec expects, and are
-permanent, not temporary.
+and ADR-0004 for the full story. The proxy keeps MCP-facing discovery and
+the DCR compatibility flow; CIMD validation and resource binding now use
+Cognito's native MCP Auth features. The resource server checks Cognito's
+issuer, token lifetime, required tool scope, and MCP audience.
 
 ## Adding a new tool
 

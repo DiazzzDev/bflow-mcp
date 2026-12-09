@@ -48,7 +48,7 @@ class SharedWalletIntegrationTest extends AbstractToolIntegrationTest {
         // this test stubs as if the user were a MEMBER (not OWNER) of
         // "shared-wallet-1" and confirms bflow-mcp doesn't care either
         // way — it has no logic that could.
-        authenticateAs("member-user", "bflow-mcp/transactions.write");
+        authenticateAs("member-user", "https://mcp.bflow-studio.com/transactions.write");
 
         String expenseJson = "{\"data\":{\"id\":\"e-1\",\"walletId\":"
                 + "\"" + SHARED_WALLET_ID + "\"},\"success\":true}";
@@ -67,7 +67,7 @@ class SharedWalletIntegrationTest extends AbstractToolIntegrationTest {
 
     @Test
     void aNonMemberIsStillDeniedExactlyAsBflowsApiSays() {
-        authenticateAs("outsider-user", "bflow-mcp/transactions.write");
+        authenticateAs("outsider-user", "https://mcp.bflow-studio.com/transactions.write");
 
         mockBflowApi.expect(requestTo("http://bflow-api-under-test/api/v1/expenses"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN)

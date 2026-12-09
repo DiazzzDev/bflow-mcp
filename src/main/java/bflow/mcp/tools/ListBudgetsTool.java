@@ -53,7 +53,7 @@ public class ListBudgetsTool {
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false),
             metaProvider = BudgetUiMetaProvider.class)
-    @RequiresScope("bflow-mcp/budgets.read")
+    @RequiresScope("https://mcp.bflow-studio.com/budgets.read")
     public CallToolResult listBudgets() {
         String raw = bflowApiClient.get("/api/v1/budgets", String.class);
         return payloadFactory.budgets(withProgressDetails(raw));

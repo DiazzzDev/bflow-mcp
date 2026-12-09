@@ -44,13 +44,12 @@ public class SecurityConfig {
      *
      * <p>The Protected Resource Metadata endpoint (RFC 9728, served at
      * {@code /.well-known/oauth-protected-resource}) declares
-     * <b>bflow-mcp itself</b> as the authorization server, not Cognito
-     * directly. Cognito doesn't implement RFC 8707 (the {@code resource}
-     * parameter every spec-compliant MCP client sends) and rejects the
-     * request outright, so {@link OAuthProxyController} sits in front of
-     * Cognito's real {@code /authorize} and {@code /token}, stripping
-     * only that one parameter. {@link AuthorizationServerMetadataController}
-     * publishes the metadata document pointing at that proxy.</p>
+     * <b>bflow-mcp itself</b> as the authorization server. The proxy
+     * preserves the MCP-facing metadata and DCR compatibility endpoints.
+     * CIMD requests pass through to Cognito's native policy validation,
+     * and the proxy forwards the RFC 8707 {@code resource} parameter so
+     * Cognito binds the token audience to this MCP service. The metadata
+     * controller publishes the endpoints clients use.</p>
      *
      * @param http the security object to configure.
      * @return the built filter chain.
