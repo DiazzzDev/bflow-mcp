@@ -4,42 +4,327 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    :root{color-scheme:light dark;--bg:#fff;--fg:#172033;--card:#f5f7fb;--line:#c8d0dc;--accent:#075fc4;--muted:#526176;--danger:#b42318;--focus:#cfe4ff}
-    @media(prefers-color-scheme:dark){:root{--bg:#101722;--fg:#edf2fa;--card:#1c2736;--line:#3a4a5d;--accent:#8dc2ff;--muted:#aab7c8;--danger:#ffb4ab;--focus:#243b55}}
-    :root[data-theme="dark"]{color-scheme:dark;--bg:#101722;--fg:#edf2fa;--card:#1c2736;--line:#3a4a5d;--accent:#8dc2ff;--muted:#aab7c8;--danger:#ffb4ab;--focus:#243b55}
-    :root[data-theme="light"]{color-scheme:light}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
-    main{display:grid;gap:1rem;padding:clamp(14px,3vw,24px);max-width:760px;margin:auto}.form-heading{display:grid;gap:.25rem}h1{font-size:clamp(1.35rem,4vw,1.8rem);margin:0}#subtitle{margin:0;color:var(--muted);font-size:.92rem}#status{margin:0;color:var(--muted);font-size:.9rem}
-    #form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}label{display:grid;gap:.38rem;min-width:0;font-weight:600}.field-wide,.type-toggle,.optional-fields,.form-actions{grid-column:1/-1}.field-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem}
-    input,select,textarea{width:100%;min-width:0;font:inherit;padding:.72rem .8rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--fg)}input,select{min-height:46px}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
-    button{min-height:42px;padding:.6rem .9rem;border:1px solid var(--line);border-radius:.7rem;background:var(--card);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
-    button:hover:not(:disabled){border-color:var(--accent);background:var(--focus)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.55;cursor:not-allowed}
-    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-    textarea{resize:vertical;min-height:90px}.error{color:var(--danger);font-size:.875rem}.optional,.hint{color:var(--muted);font-size:.85rem;font-weight:400}
-    .type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.3rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card)}
-    .type-toggle button{border-color:transparent;background:transparent}.type-toggle button[aria-pressed="true"]{background:var(--accent);color:Canvas;border-color:var(--accent);box-shadow:0 2px 8px #0002}
-    .date-presets{display:flex;gap:.45rem}.date-presets button{min-height:34px;padding:.35rem .65rem;font-size:.88rem}
-    .optional-fields{border:1px solid var(--line);border-radius:.75rem;padding:.1rem .8rem}.optional-fields summary{padding:.65rem 0;cursor:pointer;font-weight:600}.optional-fields textarea{margin:0 0 .8rem}
-    .form-actions{position:sticky;bottom:0;padding:.55rem 0 max(.15rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}#submit{width:100%;min-height:48px;background:var(--accent);border-color:var(--accent);color:Canvas;font-weight:700;font-size:1rem}
-    @media(max-width:520px){#form{grid-template-columns:1fr}.field-wide,.type-toggle,.optional-fields,.form-actions{grid-column:auto}.form-actions{bottom:0}}
+    :root {
+      color-scheme: light dark;
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --control: #F2F2F7;
+      --fg: #1C1C1E;
+      --muted: #63636B;
+      --line: rgba(60, 60, 67, .12);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .10);
+      --danger: #A61B1B;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .045);
+      --radius-card: 14px;
+      --radius-control: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090B;
+        --surface: #1C1C1E;
+        --control: #2C2C2E;
+        --fg: #F5F5F7;
+        --muted: #A1A1AA;
+        --line: rgba(255, 255, 255, .10);
+        --accent: #3459F4;
+        --accent-soft: rgba(52, 89, 244, .20);
+        --danger: #FF7777;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .22);
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --control: #F2F2F7;
+      --fg: #1C1C1E;
+      --muted: #63636B;
+      --line: rgba(60, 60, 67, .12);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .10);
+      --danger: #A61B1B;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .045);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #09090B;
+      --surface: #1C1C1E;
+      --control: #2C2C2E;
+      --fg: #F5F5F7;
+      --muted: #A1A1AA;
+      --line: rgba(255, 255, 255, .10);
+      --accent: #3459F4;
+      --accent-soft: rgba(52, 89, 244, .20);
+      --danger: #FF7777;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .22);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main { display: grid; width: min(100%, 720px); gap: 12px; margin: 0 auto; padding: 16px; }
+    .form-heading { display: grid; gap: 4px; }
+    h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.025em; font-weight: 680; }
+    #subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    #status { min-height: 0; margin: 0; color: var(--muted); font-size: 12px; }
+    #status:empty { display: none; }
+    #form { display: grid; gap: 4px; }
+    .type-toggle {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      height: 42px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--control);
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; touch-action: manipulation; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .type-toggle button {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      transition: background-color .16s, color .16s, transform .16s;
+    }
+    .type-toggle button[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
+    .type-toggle button:active:not(:disabled) { transform: scale(.98); }
+    .form-section { display: grid; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field-full { grid-column: 1 / -1; }
+    .field-group, .amount-field, .picker-field { display: grid; min-width: 0; align-content: start; gap: 6px; }
+    .field-label { display: flex; min-height: 17px; align-items: center; gap: 6px; color: var(--fg); font-size: 13px; font-weight: 600; }
+    .optional { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .category-label-row { display: flex; min-height: 17px; align-items: center; gap: 6px; }
+    .category-label-row .field-label { min-height: 0; }
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--fg);
+      outline: none;
+    }
+    input { height: 46px; padding: 0 13px; }
+    textarea { min-height: 84px; margin: 0 0 10px; padding: 11px 13px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+    #amount, #date { font-variant-numeric: tabular-nums; }
+    .quick-amounts, .date-presets { display: flex; width: max-content; max-width: 100%; min-height: 32px; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: var(--control); }
+    .quick-amounts { margin-top: -1px; }
+    .quick-amounts[hidden], .picker-field[hidden] { display: none; }
+    .quick-amounts button, .date-presets button {
+      min-height: 26px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      transition: background-color .16s, border-color .16s, color .16s, transform .16s;
+    }
+    .quick-amounts button[aria-pressed="true"], .date-presets button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .quick-amounts button:active, .date-presets button:active { transform: scale(.97); }
+    .picker-field { position: relative; }
+    .picker-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 46px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      text-align: left;
+      transition: background-color .16s, border-color .16s;
+    }
+    .picker-trigger:hover:not(:disabled) { background: var(--control); }
+    .picker-trigger[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chevron { width: 12px; height: 12px; flex: 0 0 auto; color: var(--muted); transition: transform .16s; }
+    .picker-trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .picker-menu {
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 5px);
+      right: 0;
+      left: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .10);
+    }
+    .picker-menu[hidden] { display: none; }
+    .picker-option {
+      display: flex;
+      width: 100%;
+      min-height: 42px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fg);
+      text-align: left;
+    }
+    .picker-option:hover, .picker-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+    .picker-option[aria-selected="true"]::after { content: "✓"; font-size: 13px; font-weight: 700; }
+    .error { min-height: 0; color: var(--danger); font-size: 12px; }
+    .error:empty { display: none; }
+    .error button { min-height: 36px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--control); color: var(--fg); }
+    .optional-fields { padding: 0 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .optional-fields summary {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 8px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .optional-fields summary::-webkit-details-marker { display: none; }
+    .disclosure-label { display: flex; align-items: baseline; gap: 5px; }
+    .optional-fields summary::after { content: "+"; color: var(--muted); font-size: 18px; font-weight: 400; }
+    .optional-fields[open] summary::after { content: "−"; }
+    .optional-fields textarea { animation: reveal .18s ease-out; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+    .form-actions { position: sticky; bottom: 0; padding: 8px 0 max(3px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 34%); }
+    #submit {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      border: 1px solid var(--accent);
+      border-radius: 13px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 650;
+      transition: filter .16s, transform .16s;
+    }
+    #submit:hover:not(:disabled) { filter: brightness(1.06); }
+    #submit:active:not(:disabled) { transform: scale(.99); }
+    #submit.is-loading::before {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      margin-right: 8px;
+      border: 2px solid rgba(255, 255, 255, .45);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      content: "";
+      vertical-align: -2px;
+      animation: rotate .7s linear infinite;
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+    @media (max-width: 540px) {
+      main { padding: 12px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); }
+      .field-grid > * { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
   <main aria-live="polite" aria-busy="true">
-    <header class="form-heading"><h1 id="title"></h1><p id="subtitle"></p></header>
-    <p id="status"></p>
+    <header class="form-heading">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </header>
+    <p id="status" role="status" aria-live="polite"></p>
     <form id="form">
       <div id="type-toggle" class="type-toggle" role="group">
         <button id="income" type="button" aria-pressed="false"></button>
         <button id="expense" type="button" aria-pressed="true"></button>
       </div>
-      <label class="field-wide"><span id="name-label"></span><input id="name" required maxlength="50" autocomplete="off"></label>
-      <label><span id="amount-label"></span><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
-      <label><span id="date-label"></span><input id="date" type="date" required><span class="date-presets"><button id="today" type="button"></button><button id="yesterday" type="button"></button></span>
-      </label>
-      <label><span id="wallet-label"></span><select id="wallet" required></select><span id="wallet-error" class="error" role="status"></span></label>
-      <label><span class="field-label"><span id="category-label"></span><span id="category-optional" class="optional"></span></span><select id="category"></select><span id="category-hint" class="hint"></span><span id="category-error" class="error" role="status"></span></label>
-      <details class="optional-fields"><summary><span id="description-label"></span> <span id="description-optional" class="optional"></span></summary><textarea id="description" maxlength="100" aria-labelledby="description-label"></textarea></details>
+      <section class="form-section">
+        <div class="field-grid">
+          <div class="field-group field-full">
+            <label class="field-label" id="name-label" for="name"></label>
+            <input id="name" required maxlength="50" autocomplete="off">
+          </div>
+          <div class="amount-field">
+            <label class="field-label" id="amount-label" for="amount"></label>
+            <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+            <div id="quick-amounts" class="quick-amounts" role="group" aria-label="Montos rápidos de gasto">
+              <button type="button" data-amount="5" aria-pressed="false">$5</button>
+              <button type="button" data-amount="10" aria-pressed="false">$10</button>
+              <button type="button" data-amount="20" aria-pressed="false">$20</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="date-label" for="date"></label>
+            <input id="date" type="date" required>
+            <div class="date-presets" role="group" aria-label="Fecha rápida">
+              <button id="today" type="button" aria-pressed="false"></button>
+              <button id="yesterday" type="button" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="field-grid">
+          <div id="wallet-field" class="picker-field">
+            <label class="field-label" id="wallet-label" for="wallet-trigger"></label>
+            <input id="wallet" type="hidden" required>
+            <button id="wallet-trigger" class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="wallet-menu">
+              <span id="wallet-value" class="picker-value"></span>
+              <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="wallet-menu" class="picker-menu" role="listbox" hidden></div>
+            <span id="wallet-error" class="error" role="status"></span>
+          </div>
+          <div class="picker-field">
+            <div class="category-label-row">
+              <label class="field-label" id="category-label" for="category-trigger"></label>
+              <span id="category-optional" class="optional"></span>
+            </div>
+            <input id="category" type="hidden">
+            <button id="category-trigger" class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-menu">
+              <span id="category-value" class="picker-value"></span>
+              <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="category-menu" class="picker-menu" role="listbox" hidden></div>
+            <span id="category-error" class="error" role="status"></span>
+          </div>
+        </div>
+      </section>
+      <details class="optional-fields">
+        <summary><span class="disclosure-label"><span id="description-label"></span><span id="description-optional" class="optional"></span></span></summary>
+        <textarea id="description" maxlength="100" aria-labelledby="description-label"></textarea>
+      </details>
       <div class="form-actions"><button id="submit" type="submit" disabled></button></div>
     </form>
   </main>
@@ -50,32 +335,46 @@
       const form = document.querySelector('#form');
       const status = document.querySelector('#status');
       const submit = document.querySelector('#submit');
+      const amount = document.querySelector('#amount');
+      const date = document.querySelector('#date');
+      const quickAmounts = document.querySelector('#quick-amounts');
+      const todayButton = document.querySelector('#today');
+      const yesterdayButton = document.querySelector('#yesterday');
+      const pendingLookups = new Map();
+      const pickerIds = ['wallet', 'category'];
+      /** @type {Record<string, string>} */
       let labels = {};
       let locale = 'es';
       let walletsLoaded = false;
       let categoriesLoaded = false;
+      /** @type {Array<{id?: string, categoryId?: string, walletId?: string, name?: string, title?: string, type?: string, defaultWallet?: boolean}>} */
       let allCategories = [];
-      const pendingLookups = new Map();
       let sequence = 0;
       let initializeId = null;
+      let transactionRequestId = null;
       let initialized = false;
       let type = 'EXPENSE';
 
       const emit = (method, params) => {
-        const request = method === 'ui/initialize' || method === 'tools/call';
+        const isRequest = method === 'ui/initialize' || method === 'tools/call';
         const message = {jsonrpc: '2.0', method, params};
-        if (request) message.id = ++sequence;
+        if (isRequest) message.id = ++sequence;
         parent.postMessage(message, '*');
-        return request ? message.id : null;
+        return isRequest ? message.id : null;
       };
 
       const reportSize = () => {
-        if (initialized) emit('ui/notifications/size-changed', {
+        if (!initialized) return;
+        emit('ui/notifications/size-changed', {
           width: document.documentElement.scrollWidth,
           height: document.documentElement.scrollHeight
         });
       };
       new ResizeObserver(reportSize).observe(document.body);
+
+      const setTheme = (context) => {
+        if (['light', 'dark'].includes(context?.theme)) root.dataset.theme = context.theme;
+      };
 
       const unwrap = (value) => value && typeof value === 'object' && value.data
         ? unwrap(value.data) : value;
@@ -86,42 +385,81 @@
           : data && (data.content || data.items || data.wallets || data.categories) || [];
       };
 
-      const select = (id, items, emptyMessage) => {
-        const node = document.querySelector('#' + id);
-        node.replaceChildren();
-        if (id === 'category') {
-          const none = document.createElement('option');
-          none.value = '';
-          none.textContent = labels.categoryNone || '';
-          node.append(none);
-        }
-        if (!items.length) {
-          if (id !== 'category') {
-            const option = document.createElement('option');
-            option.value = '';
-            option.textContent = emptyMessage;
-            node.append(option);
-          }
-          return;
-        }
-        const ordered = id === 'wallet'
-          ? [...items].sort((left, right) => Number(Boolean(right.defaultWallet))
-            - Number(Boolean(left.defaultWallet))) : items;
-        ordered.forEach((item) => {
-          const option = document.createElement('option');
-          option.value = item.id || item.walletId || item.categoryId || '';
-          option.textContent = item.name || item.title || option.value;
-          node.append(option);
+      const pickerParts = (id) => ({
+        input: document.querySelector(`#${id}`),
+        trigger: document.querySelector(`#${id}-trigger`),
+        value: document.querySelector(`#${id}-value`),
+        menu: document.querySelector(`#${id}-menu`)
+      });
+
+      const closePicker = (id) => {
+        const {trigger, menu} = pickerParts(id);
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+      };
+
+      const closePickers = () => pickerIds.forEach(closePicker);
+
+      const setPickerValue = (id, value, label) => {
+        const {input, value: valueNode, menu} = pickerParts(id);
+        input.value = value;
+        valueNode.textContent = label;
+        menu.querySelectorAll('[role="option"]').forEach((option) => {
+          option.setAttribute('aria-selected', String(option.dataset.value === value));
         });
       };
 
+      const renderPicker = (id, items, emptyMessage) => {
+        const parts = pickerParts(id);
+        const options = id === 'wallet'
+          ? [...items].sort((left, right) => Number(Boolean(right.defaultWallet)) - Number(Boolean(left.defaultWallet)))
+          : items;
+        const entries = id === 'category'
+          ? [{value: '', label: labels.categoryNone || ''}, ...options.map((item) => ({
+            value: item.id || item.categoryId || '',
+            label: item.name || item.title || item.id || ''
+          }))]
+          : options.map((item) => ({
+            value: item.id || item.walletId || '',
+            label: item.name || item.title || item.id || ''
+          }));
+
+        parts.menu.replaceChildren();
+        entries.forEach(({value, label}) => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'picker-option';
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.dataset.value = value;
+          option.textContent = label;
+          option.addEventListener('click', () => {
+            setPickerValue(id, value, label);
+            closePicker(id);
+            parts.trigger.focus();
+            updateSubmit();
+          });
+          parts.menu.append(option);
+        });
+
+        const currentValue = parts.input.value;
+        const selected = entries.find((entry) => entry.value === currentValue) || entries[0];
+        if (selected) setPickerValue(id, selected.value, selected.label);
+        else {
+          parts.input.value = '';
+          parts.value.textContent = emptyMessage || '';
+        }
+        parts.trigger.disabled = id === 'wallet' && entries.length === 0;
+        parts.trigger.setAttribute('aria-label', id === 'wallet' ? labels.wallet || '' : labels.category || '');
+      };
+
       const updateSubmit = () => {
-        submit.disabled = !(walletsLoaded && document.querySelector('#wallet').value);
+        submit.disabled = Boolean(transactionRequestId) || !(walletsLoaded && document.querySelector('#wallet').value);
       };
 
       const renderCategoriesForType = () => {
         const matching = allCategories.filter((item) => !item.type || item.type === type);
-        select('category', matching, labels.categoryEmpty || '');
+        renderPicker('category', matching, labels.categoryEmpty || '');
         updateSubmit();
       };
 
@@ -134,10 +472,9 @@
       };
 
       const renderLookupError = (kind, error) => {
-        const field = document.querySelector('#' + (kind === 'wallets'
-          ? 'wallet-error' : 'category-error'));
+        const field = document.querySelector(kind === 'wallets' ? '#wallet-error' : '#category-error');
         field.replaceChildren();
-        field.textContent = error.message || '';
+        field.append(document.createTextNode(error.message || ''));
         if (error.retryable) {
           const retry = document.createElement('button');
           retry.type = 'button';
@@ -145,16 +482,13 @@
           retry.addEventListener('click', () => callLookup(kind));
           field.append(document.createElement('br'), retry);
         }
-        if (kind === 'wallets') {
-          walletsLoaded = false;
-        } else {
-          categoriesLoaded = false;
-        }
+        if (kind === 'wallets') walletsLoaded = false;
+        else categoriesLoaded = false;
         updateSubmit();
       };
 
       const renderLookupResult = (kind, payload) => {
-        if (payload && payload.code) {
+        if (payload?.code) {
           renderLookupError(kind, payload);
           return;
         }
@@ -164,8 +498,9 @@
         }
         const data = records(payload);
         if (kind === 'wallets') {
-          select('wallet', data, labels.walletEmpty || '');
+          renderPicker('wallet', data, labels.walletEmpty || '');
           walletsLoaded = true;
+          document.querySelector('#wallet-field').hidden = data.length === 1;
         } else {
           allCategories = data;
           categoriesLoaded = true;
@@ -174,19 +509,8 @@
         updateSubmit();
       };
 
-      const completeLookup = (kind, payload) => {
-        renderLookupResult(kind, payload);
-        if (kind === 'wallets') {
-          callLookup('categories');
-        } else {
-          status.textContent = '';
-          main.setAttribute('aria-busy', 'false');
-        }
-      };
-
       const parseContent = (result) => {
-        if (result && Array.isArray(result.content)
-            && result.content[0] && result.content[0].text) {
+        if (result && Array.isArray(result.content) && result.content[0]?.text) {
           try {
             return JSON.parse(result.content[0].text);
           } catch (_) {
@@ -196,6 +520,15 @@
         return result;
       };
 
+      const unwrapCallResult = (result) => {
+        const payload = parseContent(result);
+        if (result?.isError && !payload?.code) {
+          const message = result.content?.[0]?.text || labels.optionLoadError;
+          return {code: 'TOOL_ERROR', message, retryable: true};
+        }
+        return payload;
+      };
+
       const setType = (value) => {
         type = value;
         document.querySelector('#income').setAttribute('aria-pressed', String(value === 'INCOME'));
@@ -203,7 +536,17 @@
         submit.textContent = value === 'INCOME'
           ? labels.saveIncome || labels.submit || ''
           : labels.saveExpense || labels.submit || '';
+        quickAmounts.hidden = value !== 'EXPENSE';
+        if (value !== 'EXPENSE') {
+          quickAmounts.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+        }
         if (categoriesLoaded) renderCategoriesForType();
+      };
+
+      const syncQuickAmountState = () => {
+        quickAmounts.querySelectorAll('button').forEach((button) => {
+          button.setAttribute('aria-pressed', String(Number(amount.value) === Number(button.dataset.amount)));
+        });
       };
 
       const localDate = (offset) => {
@@ -213,14 +556,9 @@
         return value.toISOString().slice(0, 10);
       };
 
-      const unwrapCallResult = (result) => {
-        const payload = parseContent(result);
-        if (result && result.isError && !(payload && payload.code)) {
-          const message = result.content && result.content[0]
-            ? result.content[0].text : labels.optionLoadError;
-          return {code: 'TOOL_ERROR', message, retryable: true};
-        }
-        return payload;
+      const syncDatePresetState = () => {
+        todayButton.setAttribute('aria-pressed', String(date.value === localDate(0)));
+        yesterdayButton.setAttribute('aria-pressed', String(date.value === localDate(-1)));
       };
 
       const render = (payload) => {
@@ -231,89 +569,143 @@
         document.querySelector('#subtitle').textContent = labels.subtitle || '';
         document.querySelector('#type-toggle').setAttribute('aria-label', labels.typeAccessible || '');
         ['name', 'amount', 'date', 'wallet', 'category', 'description'].forEach((key) => {
-          document.querySelector('#' + key + '-label').textContent = labels[key] || '';
+          const node = document.querySelector(`#${key}-label`);
+          if (node) node.textContent = labels[key] || '';
         });
         document.querySelector('#description-optional').textContent = labels.optional || '';
         document.querySelector('#category-optional').textContent = labels.categoryOptional || '';
-        document.querySelector('#category-hint').textContent = labels.categoryHelp || '';
         document.querySelector('#name').placeholder = labels.namePlaceholder || '';
-        document.querySelector('#amount').placeholder = labels.amountPlaceholder || '';
+        amount.placeholder = labels.amountPlaceholder || '';
         document.querySelector('#description').placeholder = labels.descriptionPlaceholder || '';
-        submit.textContent = labels.submit || '';
-        status.textContent = labels.loading || '';
         document.querySelector('#income').textContent = labels.income || '';
         document.querySelector('#expense').textContent = labels.expense || '';
-        document.querySelector('#today').textContent = labels.today || '';
-        document.querySelector('#yesterday').textContent = labels.yesterday || '';
-        document.querySelector('#wallet').setAttribute('aria-label', labels.wallet || '');
-        document.querySelector('#category').setAttribute('aria-label', labels.category || '');
-        document.querySelector('#date').value = localDate(0);
+        todayButton.textContent = labels.today || '';
+        yesterdayButton.textContent = labels.yesterday || '';
+        status.textContent = labels.loading || '';
+        date.value = localDate(0);
+        syncDatePresetState();
         setType('EXPENSE');
+        document.querySelector('#wallet-field').hidden = false;
         main.setAttribute('aria-busy', 'true');
         callLookup('wallets');
       };
 
+      pickerIds.forEach((id) => {
+        const {trigger, menu} = pickerParts(id);
+        trigger.addEventListener('click', () => {
+          const willOpen = menu.hidden;
+          closePickers();
+          if (!willOpen) return;
+          menu.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          menu.querySelector('[aria-selected="true"]')?.focus();
+        });
+        trigger.addEventListener('keydown', (event) => {
+          if (['ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            trigger.click();
+          }
+        });
+        menu.addEventListener('keydown', (event) => {
+          const options = [...menu.querySelectorAll('[role="option"]')];
+          const index = options.indexOf(document.activeElement);
+          if (event.key === 'Escape') {
+            closePicker(id);
+            trigger.focus();
+          } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const delta = event.key === 'ArrowDown' ? 1 : -1;
+            options[(index + delta + options.length) % options.length]?.focus();
+          }
+        });
+      });
+
+      document.addEventListener('pointerdown', (event) => {
+        if (!event.target.closest('.picker-field')) closePickers();
+      });
+
       window.addEventListener('message', ({data}) => {
         if (!data) return;
         if (data.id === initializeId && data.result) {
-          if (['light', 'dark'].includes(data.result.hostContext?.theme)) {
-            root.dataset.theme = data.result.hostContext.theme;
-          }
+          setTheme(data.result.hostContext);
           initialized = true;
           emit('ui/notifications/initialized', {});
           reportSize();
           return;
         }
-        if (data.method === 'ui/notifications/host-context-changed'
-            && ['light', 'dark'].includes(data.params?.theme)) {
-          root.dataset.theme = data.params.theme;
-        }
+        if (data.method === 'ui/notifications/host-context-changed') setTheme(data.params);
         if (!initialized) return;
         if (pendingLookups.has(data.id)) {
           const kind = pendingLookups.get(data.id);
           pendingLookups.delete(data.id);
-          const payload = data.error
-            ? {code: 'TOOL_ERROR', message: data.error.message || labels.optionLoadError,
-              retryable: true}
+          const result = data.error
+            ? {code: 'TOOL_ERROR', message: data.error.message || labels.optionLoadError, retryable: true}
             : unwrapCallResult(data.result);
-          completeLookup(kind, payload);
+          renderLookupResult(kind, result);
+          if (kind === 'wallets') callLookup('categories');
+          else {
+            status.textContent = '';
+            main.setAttribute('aria-busy', 'false');
+          }
+          return;
+        }
+        if (transactionRequestId && data.id === transactionRequestId) {
+          const result = data.error
+            ? {code: 'TOOL_ERROR', message: data.error.message || labels.optionLoadError}
+            : unwrapCallResult(data.result);
+          transactionRequestId = null;
+          submit.classList.remove('is-loading');
+          submit.setAttribute('aria-busy', 'false');
+          status.textContent = result?.code ? result.message || labels.optionLoadError || '' : '';
+          main.setAttribute('aria-busy', 'false');
+          updateSubmit();
           return;
         }
         if (data.method === 'ui/notifications/tool-result') {
-          const result = data.params && (data.params.structuredContent || data.params);
+          const result = data.params?.structuredContent || data.params;
           const payload = parseContent(result);
-          if (payload && payload.labels) {
-            render(payload);
-          }
+          if (payload?.labels) render(payload);
         }
       });
 
       document.querySelector('#income').addEventListener('click', () => setType('INCOME'));
       document.querySelector('#expense').addEventListener('click', () => setType('EXPENSE'));
-      document.querySelector('#today').addEventListener('click', () => {
-        document.querySelector('#date').value = localDate(0);
+      date.addEventListener('input', syncDatePresetState);
+      date.addEventListener('change', syncDatePresetState);
+      todayButton.addEventListener('click', () => { date.value = localDate(0); syncDatePresetState(); });
+      yesterdayButton.addEventListener('click', () => { date.value = localDate(-1); syncDatePresetState(); });
+      quickAmounts.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-amount]');
+        if (!button) return;
+        amount.value = button.dataset.amount;
+        amount.dispatchEvent(new Event('input', {bubbles: true}));
+        syncQuickAmountState();
       });
-      document.querySelector('#yesterday').addEventListener('click', () => {
-        document.querySelector('#date').value = localDate(-1);
-      });
+      amount.addEventListener('input', syncQuickAmountState);
 
       form.addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!form.reportValidity() || submit.disabled) return;
         const args = {
           type,
           title: document.querySelector('#name').value,
-          amount: Number(document.querySelector('#amount').value),
-          date: document.querySelector('#date').value,
+          amount: Number(amount.value),
+          date: date.value,
           walletId: document.querySelector('#wallet').value,
           categoryId: document.querySelector('#category').value,
           description: document.querySelector('#description').value || null,
           confirmed: false
         };
-        emit('tools/call', {name: 'createTransaction', arguments: args});
+        transactionRequestId = emit('tools/call', {name: 'createTransaction', arguments: args});
+        submit.classList.add('is-loading');
+        submit.setAttribute('aria-busy', 'true');
+        status.textContent = labels.saving || labels.processing || '';
+        main.setAttribute('aria-busy', 'true');
+        updateSubmit();
       });
 
       initializeId = emit('ui/initialize', {
-        appInfo: {name: 'BFlow transaction form', version: '1.0.0'},
+        appInfo: {name: 'BFlow transaction form', version: '1.2.0'},
         protocolVersion: '2026-01-26',
         appCapabilities: {}
       });
