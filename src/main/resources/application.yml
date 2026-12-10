@@ -1,5 +1,9 @@
 server:
   port: 8081
+  # The public MCP endpoint sits behind a TLS-terminating proxy. Honor its
+  # forwarded scheme/host so Spring's RFC 9728 metadata advertises the public
+  # HTTPS resource URL instead of the internal HTTP hop.
+  forward-headers-strategy: framework
 
 spring:
   ai:
