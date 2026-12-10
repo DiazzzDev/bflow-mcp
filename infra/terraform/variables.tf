@@ -190,6 +190,7 @@ variable "cognito_extra_callback_urls" {
     "http://localhost:6274/oauth/callback",
     "https://chatgpt.com/connector_platform_oauth_redirect",
     "https://claude.ai/api/mcp/auth_callback",
+    "http://localhost:8081/oauth/callback",
   ]
 }
 
@@ -205,6 +206,7 @@ variable "cognito_scopes" {
     "recurring.read"     = "View recurring items"
     "recurring.write"    = "Create or update recurring items"
     "categories.read"    = "View transaction categories"
+    "dashboard.read"     = "View dashboard/spending summaries"
   }
 }
 

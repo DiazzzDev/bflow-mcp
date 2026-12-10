@@ -33,7 +33,7 @@ resource "aws_cognito_resource_server" "mcp_native" {
   count        = var.manage_cognito ? 1 : 0
   user_pool_id = var.cognito_user_pool_id
   identifier   = var.cognito_mcp_resource_identifier
-  name         = "BFlow MCP (resource-bound)"
+  name         = "BFlow MCP Resource Bound"
 
   dynamic "scope" {
     for_each = var.cognito_scopes
@@ -75,6 +75,12 @@ resource "aws_cognito_user_pool_client" "mcp" {
     ["${var.mcp_public_base_url}/oauth/callback"],
     var.cognito_extra_callback_urls
   ))
+
+  lifecycle {
+    # Client secret generation is immutable. Preserve the imported public
+    # client instead of replacing its ID when Terraform adopts it.
+    ignore_changes = [generate_secret]
+  }
 }
 
 # On a Managed Login (v2) domain an app client with no branding style gets a
