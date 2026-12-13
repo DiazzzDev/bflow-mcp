@@ -19,13 +19,10 @@ RUN mvn clean package -DskipTests -B
 # Stage 2: Runtime stage
 FROM eclipse-temurin:21-jre-noble
 
+# Refresh every installed Ubuntu package so security fixes for transitive OS
+# packages (including tar, GCC runtime libraries, and glibc) are included.
 RUN apt-get update \
-    && apt-get install --yes --only-upgrade \
-        apt \
-        libapt-pkg6.0t64 \
-        libc-bin \
-        libc6 \
-        locales \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade --yes \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
