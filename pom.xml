@@ -28,7 +28,7 @@
 		<aws-sdk.version>2.61.10</aws-sdk.version>
 		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 		<jacoco.version>0.8.16</jacoco.version>
-		<playwright.version>1.65.2</playwright.version>
+		<playwright.version>1.66.1</playwright.version>
 	</properties>
 
 	<dependencyManagement>
