@@ -59,6 +59,23 @@ class McpTransportUiMetadataIntegrationTest extends AbstractToolIntegrationTest 
     private String sessionId;
 
     @Test
+    void protectedResourceMetadataUsesThePublicHttpsUrlBehindTheProxy() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port
+                        + "/.well-known/oauth-protected-resource"))
+                .header("X-Forwarded-Proto", "https")
+                .header("X-Forwarded-Host", "mcp.bflow-studio.com")
+                .GET()
+                .build();
+        HttpResponse<String> response = httpClient.send(request,
+                HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(response.body()).path("resource").asString())
+                .isEqualTo("https://mcp.bflow-studio.com");
+    }
+
+    @Test
     void toolsAdvertiseReadableMcpAppResourcesAndKeepOtherToolsUiFree() throws Exception {
         stubTransportJwt();
 

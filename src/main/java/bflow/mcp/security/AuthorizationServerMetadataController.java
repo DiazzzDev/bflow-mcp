@@ -66,7 +66,8 @@ public class AuthorizationServerMetadataController {
             "https://mcp.bflow-studio.com/budgets.write",
             "https://mcp.bflow-studio.com/recurring.read",
             "https://mcp.bflow-studio.com/recurring.write",
-            "https://mcp.bflow-studio.com/categories.read"
+            "https://mcp.bflow-studio.com/categories.read",
+            "https://mcp.bflow-studio.com/dashboard.read"
     );
 
     /** This instance's own public URL — also the published {@code issuer}. */
