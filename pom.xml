@@ -7,7 +7,7 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<!-- Same as BFlow-Financial-Engine's pom.xml. Keep these in sync
 		     manually until/unless the two repos share a BOM. -->
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
 
@@ -23,22 +23,12 @@
 	</description>
 
 	<properties>
-		<java.version>21</java.version>
-		<spring-ai.version>2.1.0</spring-ai.version>
+		<java.version>25</java.version>
+		<spring-ai.version>2.1.1</spring-ai.version>
+		<aws-sdk.version>2.61.10</aws-sdk.version>
 		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<playwright.version>1.65.2</playwright.version>
-		<!-- Jackson 2.x (com.fasterxml.jackson.core): CVE-2026-89407/89425/68497/91776/91777.
-     	Fixed en 2.21.7. -->
-		<jackson-2-bom.version>2.21.7</jackson-2-bom.version>
-		<!-- Jackson 3.x (tools.jackson.core): mismos CVEs. Fixed en 3.1.7. -->
-		<jackson-bom.version>3.1.7</jackson-bom.version>
-		<!-- CVE-2026-65182/65905/68525 (CRITICAL) — spring-boot-starter-parent
-		     4.1.1 manages tomcat-embed-core 11.0.24. Override the managed
-		     version directly rather than bumping the parent (unverified
-		     which 4.1.x patch, if any, moves tomcat on its own — this
-		     property override is guaranteed to work regardless). -->
-		<tomcat.version>11.0.25</tomcat.version>
 	</properties>
 
 	<dependencyManagement>
@@ -64,11 +54,18 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws-sdk.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- MCP server over Streamable HTTP. Tools and resources are
+		<!-- MCP server over stateless Streamable HTTP. Tools and resources are
 		     @Component beans with @McpTool/@McpResource methods, discovered
 		     by Spring AI's annotation scanner. -->
 		<dependency>
@@ -86,10 +83,18 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>ssm</artifactId>
+		</dependency>
 
 		<!-- Backs @RequiresScope / RequiresScopeAspect (ADR-0009 §4).
 		     NOT spring-boot-starter-aop: that starter artifact isn't
-		     published for Boot 4.1.1 (confirmed against Central — 404,
+		     published for Boot 4.2.1 (confirmed against Central — 404,
 		     not a version-resolution issue). Depending directly on the
 		     two libraries it normally aggregates avoids relying on that
 		     starter's existence; both are managed by the parent BOM,
@@ -166,6 +171,24 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<version>3.7.1</version>
+				<executions>
+					<execution>
+						<id>lambda-zip</id>
+						<phase>package</phase>
+						<goals><goal>single</goal></goals>
+						<configuration>
+							<descriptors>
+								<descriptor>${project.basedir}/src/assembly/lambda.xml</descriptor>
+							</descriptors>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 			<!-- Produce coverage in every verify and reject regressions below

@@ -20,7 +20,7 @@ service implements.
 
 ## Run it locally
 
-Requires Java 21 (Maven wrapper included, no local Maven needed).
+Requires Java 25 (Maven wrapper included, no local Maven needed).
 
 ```bash
 cp .env.example .env
@@ -38,7 +38,7 @@ docker compose up --build
 ```
 
 Or open this folder in VS Code / any devcontainer-compatible editor —
-`.devcontainer/` is preconfigured (Java 21, Maven, port 8081 forwarded).
+`.devcontainer/` is preconfigured (Java 25, Maven, port 8081 forwarded).
 
 > I generated this scaffold without access to Maven Central from the
 > sandbox that built it, so `./mvnw clean install` has **not** been run
@@ -50,7 +50,7 @@ Or open this folder in VS Code / any devcontainer-compatible editor —
 
 ```
 bflow-mcp/
-├── .devcontainer/         Dev container: Java 21 + Maven, no DB/Redis needed
+├── .devcontainer/         Dev container: Java 25 + Maven, no DB/Redis needed
 ├── config/checkstyle/     Same ruleset as BFlow-Financial-Engine (copied, kept in sync by hand)
 ├── docker-compose.yml     Standalone run (outside the devcontainer)
 ├── ecs/                   ECS Fargate task definition template for this service

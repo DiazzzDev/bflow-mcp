@@ -1,5 +1,11 @@
 # bflow-mcp infrastructure
 
+> **Terraform consolidation:** A copy of this infrastructure is being
+> centralized in [BFlow-Infrastructure](https://github.com/DiazzzDev/BFlow-Infrastructure).
+> This repository's Terraform files and local state are preserved. Use the
+> centralized MCP stack for changes after its state migration and no-op plan
+> are verified; do not remove this copy during the migration.
+
 Terraform is the single source of truth for bflow-mcp's AWS infrastructure. It
 replaces the numbered AWS CLI scripts (`16`–`20`), `lib/helpers.sh` and their
 implicit `config.env` / `outputs.env` state. Nothing is provisioned from bash

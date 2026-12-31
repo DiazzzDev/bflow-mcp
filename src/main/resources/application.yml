@@ -1,5 +1,6 @@
 server:
-  port: 8081
+  port: ${PORT:8081}
+
   # The public MCP endpoint sits behind a TLS-terminating proxy. Honor its
   # forwarded scheme/host so Spring's RFC 9728 metadata advertises the public
   # HTTPS resource URL instead of the internal HTTP hop.
@@ -12,7 +13,7 @@ spring:
         name: bflow-mcp
         version: 0.0.1
         type: SYNC
-        protocol: STREAMABLE
+        protocol: STATELESS
         instructions: >
           BFlow is the user's personal finance app. Query the user's
           budgets, transactions, wallets and categories directly with
@@ -63,3 +64,14 @@ bflow:
     # Optional provider name passed to Cognito only when an OAuth client did not
     # supply identity_provider itself. Empty preserves the existing Managed Login flow.
     default-identity-provider: ${COGNITO_DEFAULT_IDENTITY_PROVIDER:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never

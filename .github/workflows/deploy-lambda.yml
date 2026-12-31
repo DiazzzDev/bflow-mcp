@@ -1,0 +1,78 @@
+name: bflow-mcp Lambda deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bflow-mcp-lambda-release
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and publish Lambda version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
+      LAMBDA_ALIAS: ${{ vars.LAMBDA_ALIAS }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Validate deployment variables
+        run: |
+          set -euo pipefail
+          for name in AWS_REGION AWS_ROLE_ARN LAMBDA_FUNCTION_NAME LAMBDA_ALIAS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions variable: $name"
+              exit 1
+            fi
+          done
+
+      - name: Run tests and package the Lambda ZIP
+        run: ./mvnw -B clean verify
+
+      - name: Configure AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Update function code
+        run: |
+          set -euo pipefail
+          aws lambda update-function-code \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --zip-file fileb://target/bflow-mcp-0.0.1-SNAPSHOT-lambda.zip \
+            >/dev/null
+          aws lambda wait function-updated --function-name "$LAMBDA_FUNCTION_NAME"
+
+      - name: Publish version and move alias
+        run: |
+          set -euo pipefail
+          version="$(aws lambda publish-version \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --description "GitHub Actions run ${GITHUB_RUN_ID}" \
+            --query Version \
+            --output text)"
+          aws lambda wait published-version-active \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --qualifier "$version"
+          aws lambda update-alias \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --name "$LAMBDA_ALIAS" \
+            --function-version "$version" \
+            >/dev/null
+          echo "Published Lambda version $version and moved alias $LAMBDA_ALIAS."

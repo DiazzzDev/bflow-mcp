@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+bflow.mcp.security.SsmProxySigningSecretEnvironmentPostProcessor
