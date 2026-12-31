@@ -25,6 +25,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<spring-ai.version>2.1.1</spring-ai.version>
+		<aws-sdk.version>2.61.10</aws-sdk.version>
 		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<playwright.version>1.65.2</playwright.version>
@@ -53,11 +54,18 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws-sdk.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- MCP server over Streamable HTTP. Tools and resources are
+		<!-- MCP server over stateless Streamable HTTP. Tools and resources are
 		     @Component beans with @McpTool/@McpResource methods, discovered
 		     by Spring AI's annotation scanner. -->
 		<dependency>
@@ -74,6 +82,14 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>ssm</artifactId>
 		</dependency>
 
 		<!-- Backs @RequiresScope / RequiresScopeAspect (ADR-0009 §4).
@@ -155,6 +171,24 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<version>3.7.1</version>
+				<executions>
+					<execution>
+						<id>lambda-zip</id>
+						<phase>package</phase>
+						<goals><goal>single</goal></goals>
+						<configuration>
+							<descriptors>
+								<descriptor>${project.basedir}/src/assembly/lambda.xml</descriptor>
+							</descriptors>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 			<!-- Produce coverage in every verify and reject regressions below

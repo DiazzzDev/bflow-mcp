@@ -79,8 +79,8 @@ public class McpAppsDevJwtConfiguration {
         cors.setAllowedOrigins(List.of("http://localhost:8080"));
         cors.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept",
-                "Mcp-Session-Id", "MCP-Protocol-Version", "Last-Event-ID"));
-        cors.setExposedHeaders(List.of("Mcp-Session-Id", "MCP-Protocol-Version"));
+                "MCP-Protocol-Version"));
+        cors.setExposedHeaders(List.of("MCP-Protocol-Version"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/mcp", cors);
         return source;
