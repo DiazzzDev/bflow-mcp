@@ -8,8 +8,8 @@ through the [BFlow](https://github.com/DiazzzDev/BFlow-Financial-Engine) API.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Status](https://img.shields.io/badge/status-alpha-orange)
-![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?logo=springboot&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-8A2BE2)
 
 > **Requires a BFlow account.** bflow-mcp doesn't create accounts or

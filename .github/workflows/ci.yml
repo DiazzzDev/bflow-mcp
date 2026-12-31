@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
       - name: Verify tests and coverage baseline
         run: ./mvnw -B verify
@@ -37,8 +37,13 @@ jobs:
     container: mcr.microsoft.com/playwright/java:v1.64.0-noble
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
       - name: Run isolated Playwright QA profile
-        run: mvn -B -P mcp-apps-qa test
+        run: ./mvnw -B -P mcp-apps-qa test
 
   security:
     name: Secret and container scanning

@@ -35,13 +35,13 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            -t bflow-backend:security-scan \
+            -t bflow-mcp:security-scan \
             .
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: bflow-backend:security-scan
+          image-ref: bflow-mcp:security-scan
           format: table
           severity: CRITICAL,HIGH
           ignorefile: .trivyignore
